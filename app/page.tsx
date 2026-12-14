@@ -121,6 +121,7 @@ export default function Home() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [modal, setModal] = useState<"employee" | "operation" | "notice" | "vehicle" | "transaction" | "incident" | "profile" | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [dateLong, setDateLong] = useState("");
   const [employees, setEmployees] = useState(seedEmployees);
   const [requests, setRequests] = useState(seedRequests);
   const [operations, setOperations] = useState(seedOperations);
@@ -142,6 +143,14 @@ export default function Home() {
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const savedTheme = localStorage.getItem("fleeca-theme");
+    setDateLong(
+  new Intl.DateTimeFormat("es-CO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date())
+);
     if (savedTheme === "dark" || savedTheme === "light") {
       setTheme(savedTheme);
       document.documentElement.classList.toggle("dark", savedTheme === "dark");
@@ -190,8 +199,6 @@ export default function Home() {
   const filteredEmployees = employees.filter((e) => `${e.name} ${e.username} ${e.rank}`.toLowerCase().includes(query.toLowerCase()) && (filter === "Todos" || e.status === filter || e.rank === filter));
   const totalIncome = transactions.filter((t) => t.type === "Ingreso").reduce((sum, t) => sum + t.amount, 0);
   const totalExpense = transactions.filter((t) => t.type === "Gasto").reduce((sum, t) => sum + t.amount, 0);
-  const dateLong = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
-
   const openModal = (kind: typeof modal) => { setForm({}); setModal(kind); };
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
