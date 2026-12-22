@@ -5,15 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797912118417,
+      "when": 1797916660750,
       "tag": "0000_inicial",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1797912128527,
+      "when": 1797916663062,
       "tag": "0001_datos_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797916665061,
+      "tag": "0002_adaptar_base_existente",
       "breakpoints": true
     }
   ]

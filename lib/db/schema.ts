@@ -81,7 +81,7 @@ export const session = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     ...timestamps,
   },
-  (t) => [index("session_user_id_idx").on(t.userId)],
+  (t) => [index("session_userId_idx").on(t.userId)],
 );
 
 export const account = pgTable(
@@ -102,7 +102,7 @@ export const account = pgTable(
     password: text("password"),
     ...timestamps,
   },
-  (t) => [index("account_user_id_idx").on(t.userId)],
+  (t) => [index("account_userId_idx").on(t.userId)],
 );
 
 export const verification = pgTable(

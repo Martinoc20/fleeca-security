@@ -8,6 +8,8 @@ import { db } from "@/lib/db";
 import { employees, rankPermissions, ranks, user } from "@/lib/db/schema";
 import { ALL_PERMISSIONS, type AccountStatus, type EmployeeStatus, type Permission } from "@/lib/constants";
 
+const bootstrapUsername = process.env.BOOTSTRAP_ADMIN_USERNAME?.trim().toLowerCase() || null;
+
 export type ViewerEmployee = {
   id: string;
   fullName: string;
@@ -54,6 +56,20 @@ export async function loadViewer(requestHeaders: Headers): Promise<Viewer | null
     .where(eq(user.id, session.user.id))
     .limit(1);
   if (!row) return null;
+
+  // Cuenta del administrador inicial que ya existía antes de instalar esta versión:
+  // se promueve al iniciar sesión, solo si todavía no hay ningún administrador principal.
+  if (!row.isSuperAdmin && bootstrapUsername && row.username?.toLowerCase() === bootstrapUsername) {
+    const [existing] = await db.select({ id: user.id }).from(user).where(eq(user.isSuperAdmin, true)).limit(1);
+    if (!existing) {
+      await db
+        .update(user)
+        .set({ isSuperAdmin: true, accountStatus: "aprobada", reviewedAt: new Date(), reviewNote: "Administrador principal (BOOTSTRAP_ADMIN_USERNAME)." })
+        .where(eq(user.id, row.userId));
+      row.isSuperAdmin = true;
+      row.accountStatus = "aprobada";
+    }
+  }
 
   const employee: ViewerEmployee | null =
     row.employeeId && row.rankId != null && row.rankName && row.rankPosition != null

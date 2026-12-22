@@ -50,8 +50,17 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 
 ## Migraciones
 
-- `drizzle/0000_inicial.sql`: todas las tablas (autenticación, personal, operaciones, vehículos, finanzas, disciplina, comunicados, solicitudes y adjuntos, RRHH, notificaciones, auditoría, configuración y bot).
+- `drizzle/0000_inicial.sql`: todas las tablas (autenticación, personal, operaciones, vehículos, finanzas, disciplina, comunicados, solicitudes y adjuntos, RRHH, notificaciones, auditoría, configuración y bot). Funciona tanto en una base vacía como en la base anterior: crea solo lo que falta, agrega las columnas nuevas a las tablas de Better Auth y aparta la tabla `employees` anterior como `employees_legacy`.
 - `drizzle/0001_datos_base.sql`: rangos, permisos por defecto y filas de configuración (idempotente, `ON CONFLICT DO NOTHING`).
+- `drizzle/0002_adaptar_base_existente.sql`: si existe `employees_legacy`, importa las fichas aprobadas (rango por nombre; si no coincide, «En Prácticas»), vincula las cuentas con el mismo usuario y las deja aprobadas. Deja constancia en la auditoría. En una base vacía no hace nada.
+
+Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
+
+### Si ya tenías una base de datos anterior
+
+- Las cuentas existentes conservan su usuario y contraseña. Las que no tenían ficha aprobada quedan **Pendientes** y aparecen en **Personal → Cuentas**.
+- Si la cuenta de `BOOTSTRAP_ADMIN_USERNAME` ya existía, pasa a administrador principal la primera vez que inicia sesión (solo si aún no hay ninguno).
+- La tabla `employees_legacy` queda intacta como respaldo. Cuando hayas comprobado que todo se importó bien, puedes borrarla a mano.
 
 ## Funcionamiento
 

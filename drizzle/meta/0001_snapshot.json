@@ -1,6 +1,6 @@
 {
-  "id": "aa23c200-5c80-477f-8dca-6ea21f855deb",
-  "prevId": "ff889a4d-1164-4dfa-9fee-4a06e89b3a72",
+  "id": "e730ba08-458b-49a2-983b-143c9ece303a",
+  "prevId": "dfab9e5f-bb34-4c18-adbc-00c8446aaf70",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -90,8 +90,8 @@
         }
       },
       "indexes": {
-        "account_user_id_idx": {
-          "name": "account_user_id_idx",
+        "account_userId_idx": {
+          "name": "account_userId_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -2267,8 +2267,8 @@
         }
       },
       "indexes": {
-        "session_user_id_idx": {
-          "name": "session_user_id_idx",
+        "session_userId_idx": {
+          "name": "session_userId_idx",
           "columns": [
             {
               "expression": "user_id",
