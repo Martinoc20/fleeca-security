@@ -1,34 +1,66 @@
 # Fleeca Security
 
-Plataforma administrativa interna para Fleeca Security (GTAHub RP).
+Plataforma institucional privada de gestión interna de Fleeca Security (entorno GTAHub / SAES).
 
-## Requisitos
-- Node.js 20.9 o superior
-- npm
+**Stack:** Next.js 16.5 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Better Auth 1.7 · Drizzle ORM · Neon PostgreSQL · Vercel.
 
-## Instalación
+## Puesta en marcha
+
+Requisitos: Node.js 20.9 o superior y una base de datos PostgreSQL (Neon).
+
 ```bash
-npm.cmd install
-npm.cmd run dev
+npm install
+cp .env.example .env.local      # rellena las variables (ver abajo)
+npm run db:migrate              # crea las tablas, rangos y permisos por defecto
+npm run dev                     # http://localhost:3000
 ```
-Abre http://localhost:3000.
 
-## Módulos incluidos
-- Dashboard
-- Personal: directorio, estados y solicitudes de ingreso de demostración
-- Operaciones
-- Flota
-- Finanzas
-- Disciplina (estructura inicial)
-- Comunicados
-- Fleeca Bot (pantalla de configuración inicial)
-- Auditoría
-- Configuración y jerarquía de rangos
-- Perfil y modo claro/oscuro
+1. Abre `/registro` y crea la cuenta cuyo usuario coincida con `BOOTSTRAP_ADMIN_USERNAME`. Queda aprobada como **administrador principal**.
+2. Entra en **Personal → Nuevo empleado** y registra tu propia ficha con tu mismo usuario de Discord: se vincula automáticamente.
+3. A partir de ahí, las cuentas nuevas quedan **Pendientes** y se aprueban desde **Personal → Cuentas**.
 
-## Estado actual y siguientes pasos
-Esta entrega es una versión de interfaz funcional para desarrollo. Los datos de demostración se guardan en el almacenamiento local del navegador; no son todavía una base de datos compartida ni un sistema de autenticación. La aprobación de solicitudes, creación de registros y demás acciones locales sirven para probar los flujos de pantalla.
+La base de datos empieza vacía: no se cargan empleados, operaciones ni registros de ejemplo. Solo se crean los 11 rangos, su matriz de permisos y la configuración inicial.
 
-Para uso real con varios empleados se debe conectar Neon/PostgreSQL, implementar autenticación y autorización del lado del servidor, y registrar las acciones con controles de acceso. La pantalla de Fleeca Bot solo conserva los identificadores de servidor/canal localmente; no conecta un bot real. La integración real requiere un servicio de bot separado y secretos guardados únicamente en el servidor, nunca en el navegador.
+### Variables de entorno
 
-No subir tokens, contraseñas ni archivos `.env` al repositorio.
+| Variable | Obligatoria | Uso |
+|---|---|---|
+| `DATABASE_URL` | Sí | Conexión a Neon (usa la cadena *pooled* en Vercel). |
+| `BETTER_AUTH_SECRET` | Sí | Secreto de sesiones (≥ 32 caracteres aleatorios). |
+| `BETTER_AUTH_URL` | Sí | URL pública de la app, p. ej. `https://fleeca.vercel.app`. |
+| `BOOTSTRAP_ADMIN_USERNAME` | Sí (primer arranque) | Usuario que será administrador principal. |
+| `DISCORD_BOT_TOKEN` | No | Token del bot. Solo se usa en el servidor. |
+| `DATABASE_POOL_MAX` | No | Conexiones por instancia (por defecto 5). |
+
+### Scripts
+
+| Script | Descripción |
+|---|---|
+| `npm run dev` / `build` / `start` | Desarrollo, compilación y producción. |
+| `npm run lint` / `typecheck` | ESLint y TypeScript. |
+| `npm run db:migrate` | Aplica las migraciones de `drizzle/`. |
+| `npm run db:generate` | Genera una migración tras cambiar `lib/db/schema.ts`. |
+| `npm run db:studio` | Explorador de la base de datos. |
+
+### Despliegue en Vercel
+
+1. Define las variables de entorno en el proyecto (Production y Preview).
+2. Ejecuta `npm run db:migrate` una vez contra la base de Neon (desde tu equipo con `DATABASE_URL` de producción).
+3. Despliega. Las migraciones son aditivas y no borran datos.
+
+## Migraciones
+
+- `drizzle/0000_inicial.sql`: todas las tablas (autenticación, personal, operaciones, vehículos, finanzas, disciplina, comunicados, solicitudes y adjuntos, RRHH, notificaciones, auditoría, configuración y bot).
+- `drizzle/0001_datos_base.sql`: rangos, permisos por defecto y filas de configuración (idempotente, `ON CONFLICT DO NOTHING`).
+
+## Funcionamiento
+
+- **Autenticación:** solo usuario (nombre de Discord) y contraseña. Estados de cuenta: Pendiente, Aprobada, Rechazada y Suspendida. Una cuenta aprobada se vincula a una ficha existente o crea la suya, sin duplicados.
+- **Permisos:** cada rango tiene una matriz de permisos editable en **Configuración**. Además, solo se puede actuar sobre empleados de rango inferior (la Cúpula y el administrador principal, sobre todos). Todo se comprueba en el servidor.
+- **Recursos:** los empleados solicitan Ausencia o Baja de actividad con motivo, descripción, fechas y adjuntos (imágenes, PDF o TXT; máx. 4 archivos y 4 MB). Al aprobarse, el estado se refleja en la ficha mientras la solicitud está vigente y vuelve a Activo al terminar o revocarse.
+- **Archivos:** se guardan en la propia base de datos y solo se sirven a usuarios autorizados. Se valida el tipo real del archivo.
+- **Fleeca Bot:** el token vive solo en `DISCORD_BOT_TOKEN`. Desde el panel se configuran servidor, canal y eventos, y se puede probar la conexión real.
+- **Auditoría:** todas las acciones quedan registradas y no existe forma de editarlas ni borrarlas desde la aplicación.
+- **Seguridad:** comprobación de origen en las peticiones que modifican datos, límites de intentos de inicio de sesión, cabeceras `noindex`, formulario público con protección antispam.
+
+No subas tokens, contraseñas ni archivos `.env` al repositorio.
