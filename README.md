@@ -56,6 +56,10 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 
 Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
 
+### Sin instalar nada: script SQL único
+
+`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Neon, pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`.
+
 ### Si ya tenías una base de datos anterior
 
 - Las cuentas existentes conservan su usuario y contraseña. Las que no tenían ficha aprobada quedan **Pendientes** y aparecen en **Personal → Cuentas**.
