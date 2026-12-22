@@ -1,9 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
-import { AppShell } from "@/components/fleeca/app-shell";
-import { PageSkeleton } from "@/components/fleeca/ui";
-import { requirePageViewer } from "@/lib/server/viewer";
-import { syncEmployeeStatuses } from "@/lib/server/employees";
+import { AppShell } from "@/views/components/fleeca/app-shell";
+import { PageSkeleton } from "@/views/components/fleeca/ui";
+import { requirePageViewer } from "@/controllers/base/session";
+import { syncEmployeeStatuses } from "@/models/employee.model";
 
 export default function PanelLayout({ children }: { children: ReactNode }) {
   return (

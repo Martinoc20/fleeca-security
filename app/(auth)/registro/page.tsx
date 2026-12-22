@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Panel } from "@/components/fleeca/ui";
-import { RegisterForm } from "./register-form";
+import { Panel } from "@/views/components/fleeca/ui";
+import { RegisterForm } from "@/views/registro/register-form";
 
 export const metadata: Metadata = { title: "Solicitar acceso" };
 

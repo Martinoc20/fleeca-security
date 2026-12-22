@@ -1,32 +1,21 @@
 import type { Metadata } from "next";
-import { asc, desc, eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { employees, operations, ranks, vehicles } from "@/lib/db/schema";
-import { can, requirePageViewer } from "@/lib/server/viewer";
-import { NoAccess } from "@/components/fleeca/ui";
-import { OperationsClient } from "./operations-client";
+import { can, requirePageViewer } from "@/controllers/base/session";
+import { listOperations } from "@/models/operation.model";
+import { listEmployeeOptions } from "@/models/employee.model";
+import { listVehicleOptions } from "@/models/vehicle.model";
+import { NoAccess } from "@/views/components/fleeca/ui";
+import { OperationsClient } from "@/views/operaciones/operations-client";
 
 export const metadata: Metadata = { title: "Operaciones" };
 
 export default async function OperationsPage() {
   const viewer = await requirePageViewer();
   if (!can(viewer, "operaciones.ver")) return <NoAccess />;
-  const [ops, emps, vehs] = await Promise.all([
-    db.query.operations.findMany({
-      orderBy: desc(operations.scheduledAt),
-      with: {
-        responsible: { columns: { id: true, fullName: true } },
-        vehicle: { columns: { id: true, model: true, plate: true } },
-        participants: { with: { employee: { columns: { id: true, fullName: true } } } },
-      },
-    }),
-    db.select({ id: employees.id, fullName: employees.fullName, rankName: ranks.name, status: employees.status }).from(employees).innerJoin(ranks, eq(ranks.id, employees.rankId)).orderBy(asc(ranks.position), asc(employees.fullName)),
-    db.select({ id: vehicles.id, model: vehicles.model, plate: vehicles.plate, status: vehicles.status }).from(vehicles).orderBy(asc(vehicles.plate)),
-  ]);
+  const [ops, emps, vehs] = await Promise.all([listOperations(), listEmployeeOptions(), listVehicleOptions()]);
   return (
     <OperationsClient
       canManage={can(viewer, "operaciones.gestionar")}
-      employees={emps}
+      employees={emps.map(({ id, fullName, rankName, status }) => ({ id, fullName, rankName, status }))}
       vehicles={vehs}
       operations={ops.map((o) => ({
         id: o.id,

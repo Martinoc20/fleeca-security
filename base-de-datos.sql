@@ -916,6 +916,34 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------
+-- 0003_seguridad_supabase
+-- ---------------------------------------------------------------------
+-- Seguridad para Supabase (inofensiva en Neon o PostgreSQL local).
+-- Supabase publica el esquema "public" mediante su API REST (roles anon y authenticated).
+-- La plataforma NO usa esa API: el servidor se conecta directamente con el rol postgres,
+-- que omite RLS. Por eso se activa RLS sin políticas (nadie más puede leer ni escribir)
+-- y se retiran los permisos de los roles públicos. Así las contraseñas, sesiones y datos
+-- internos no quedan expuestos con la clave pública del proyecto.
+DO $$
+DECLARE
+  t record;
+BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+  END LOOP;
+
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+    REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+    REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM anon, authenticated;
+    -- Tablas que se creen en el futuro tampoco quedan expuestas.
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+  END IF;
+END $$;
+
+-- ---------------------------------------------------------------------
 -- Registro de migraciones (para que "npm run db:migrate" no las repita)
 -- ---------------------------------------------------------------------
 CREATE SCHEMA IF NOT EXISTS drizzle;
@@ -929,6 +957,9 @@ WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
 SELECT 'a723641b8cc7aa82b432d1dbc56b38dc33e328532b0302dfc2452099505aba9c', 1797916665061
 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916665061); -- 0002_adaptar_base_existente
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+SELECT '832c5ffc8dc169295d5e5505aa0075ac9c16969830073e72caadf1b508a1a657', 1797919503673
+WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797919503673); -- 0003_seguridad_supabase
 
 COMMIT;
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
-import { ThemeToggle } from "@/components/fleeca/app-shell";
+import { ThemeToggle } from "@/views/components/fleeca/app-shell";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

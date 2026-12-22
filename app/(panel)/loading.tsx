@@ -1,4 +1,4 @@
-import { PageSkeleton } from "@/components/fleeca/ui";
+import { PageSkeleton } from "@/views/components/fleeca/ui";
 
 export default function Loading() {
   return <PageSkeleton />;

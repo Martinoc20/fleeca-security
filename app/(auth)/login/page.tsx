@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Info } from "lucide-react";
-import { db } from "@/lib/db";
-import { platformSettings } from "@/lib/db/schema";
-import { Panel, Skeleton } from "@/components/fleeca/ui";
-import { LoginForm } from "./login-form";
+import { findPlatformSettings } from "@/models/settings.model";
+import { Panel, Skeleton } from "@/views/components/fleeca/ui";
+import { LoginForm } from "@/views/login/login-form";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
@@ -28,8 +27,7 @@ async function LoginNotice() {
   await connection();
   let notice: string | null = null;
   try {
-    const [s] = await db.select({ loginNotice: platformSettings.loginNotice }).from(platformSettings).limit(1);
-    notice = s?.loginNotice ?? null;
+    notice = (await findPlatformSettings())?.loginNotice ?? null;
   } catch {
     notice = null;
   }

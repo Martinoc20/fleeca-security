@@ -2,13 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { Clock3, ShieldX, Ban, CheckCircle2 } from "lucide-react";
-import { db } from "@/lib/db";
-import { user } from "@/lib/db/schema";
-import { getViewer } from "@/lib/server/viewer";
-import { Panel, Skeleton } from "@/components/fleeca/ui";
-import { SignOutButton } from "./sign-out-button";
+import { getAccount } from "@/models/account.model";
+import { getViewer } from "@/controllers/base/session";
+import { Panel, Skeleton } from "@/views/components/fleeca/ui";
+import { SignOutButton } from "@/views/cuenta/sign-out-button";
 
 export const metadata: Metadata = { title: "Estado de la cuenta" };
 
@@ -25,7 +23,7 @@ export default function AccountStatusPage() {
 async function Status() {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
-  const [row] = await db.select({ reviewNote: user.reviewNote }).from(user).where(eq(user.id, viewer.userId)).limit(1);
+  const row = await getAccount(viewer.userId);
 
   const map = {
     pendiente: { icon: Clock3, color: "bg-blue-50 text-blue-600 dark:bg-blue-950/40", title: "Cuenta pendiente de aprobación", text: "Tu solicitud de acceso fue recibida. Un miembro autorizado de la administración la revisará en breve." },

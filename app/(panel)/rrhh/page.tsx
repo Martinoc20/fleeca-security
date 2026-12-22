@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
-import { asc, desc } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { candidates, interviewQuestions, platformSettings } from "@/lib/db/schema";
-import { can, canActOnRank, requirePageViewer } from "@/lib/server/viewer";
-import { listRanks } from "@/lib/server/employees";
-import { NoAccess } from "@/components/fleeca/ui";
-import { HrClient } from "./hr-client";
+import { listCandidates, listQuestions } from "@/models/candidate.model";
+import { findPlatformSettings } from "@/models/settings.model";
+import { can, canActOnRank, requirePageViewer } from "@/controllers/base/session";
+import { listRanks } from "@/models/employee.model";
+import { NoAccess } from "@/views/components/fleeca/ui";
+import { HrClient } from "@/views/rrhh/hr-client";
 
 export const metadata: Metadata = { title: "Recursos Humanos" };
 
 export default async function HrPage() {
   const viewer = await requirePageViewer();
   if (!can(viewer, "rrhh.gestionar")) return <NoAccess />;
-  const [rows, questions, rankList, [settings]] = await Promise.all([
-    db.select().from(candidates).orderBy(desc(candidates.createdAt)),
-    db.select().from(interviewQuestions).orderBy(asc(interviewQuestions.sortOrder), asc(interviewQuestions.id)),
-    listRanks(),
-    db.select({ applicationsOpen: platformSettings.applicationsOpen }).from(platformSettings).limit(1),
-  ]);
+  const [rows, questions, rankList, settings] = await Promise.all([listCandidates(), listQuestions(), listRanks(), findPlatformSettings()]);
   return (
     <HrClient
       candidates={rows.map((c) => ({

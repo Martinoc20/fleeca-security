@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { can, requirePageViewer } from "@/lib/server/viewer";
-import { botTokenConfigured, getBotSettings } from "@/lib/server/discord";
-import { NoAccess } from "@/components/fleeca/ui";
-import { BotClient } from "./bot-client";
+import { can, requirePageViewer } from "@/controllers/base/session";
+import { botTokenConfigured, getBotSettings } from "@/lib/services/discord";
+import { NoAccess } from "@/views/components/fleeca/ui";
+import { BotClient } from "@/views/fleeca-bot/bot-client";
 
 export const metadata: Metadata = { title: "Fleeca Bot" };
 

@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { db } from "@/lib/db";
-import { platformSettings } from "@/lib/db/schema";
-import { Panel, Skeleton } from "@/components/fleeca/ui";
-import { ApplicationForm } from "./application-form";
+import { findPlatformSettings } from "@/models/settings.model";
+import { Panel, Skeleton } from "@/views/components/fleeca/ui";
+import { ApplicationForm } from "@/views/postulacion/application-form";
 
 export const metadata: Metadata = { title: "Postulación" };
 
@@ -23,7 +22,7 @@ export default function ApplicationPage() {
 async function Content() {
   // La configuración se lee en cada petición (puede cambiar desde el panel).
   await connection();
-  const [s] = await db.select().from(platformSettings).limit(1);
+  const s = await findPlatformSettings();
   if (s && !s.applicationsOpen) {
     return <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">Las postulaciones están cerradas en este momento. Vuelve a consultar más adelante.</p>;
   }

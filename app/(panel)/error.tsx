@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
-import { Button, Panel } from "@/components/fleeca/ui";
+import { Button, Panel } from "@/views/components/fleeca/ui";
 
 export default function PanelError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {

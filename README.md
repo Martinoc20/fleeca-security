@@ -2,11 +2,21 @@
 
 Plataforma institucional privada de gestión interna de Fleeca Security (entorno GTAHub / SAES).
 
-**Stack:** Next.js 16.5 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Better Auth 1.7 · Drizzle ORM · Neon PostgreSQL · Vercel.
+**Stack:** Next.js 16.5 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Better Auth 1.7 · Drizzle ORM · PostgreSQL (Supabase) · Vercel.
+
+**Arquitectura MVC:**
+
+| Carpeta | Capa | Contenido |
+|---|---|---|
+| `models/` | Modelo | Esquema (`schema.ts`), conexión (`db.ts`) y un `*.model.ts` por entidad. Es la única capa que accede a la base de datos. |
+| `controllers/` | Controlador | Un `*.controller.ts` por sección: sesión, permisos, validación (`validators/`), reglas (`base/policies.ts`) y auditoría. |
+| `views/` | Vista | Interfaz: componentes de cada sección, componentes comunes (`components/`) y hooks. |
+| `app/` | Rutas | Solo enrutan: las páginas piden datos a los modelos y renderizan una vista; cada `route.ts` de `app/api` apunta a su controlador. |
+| `lib/` | Utilidades | Autenticación (Better Auth), permisos, errores, constantes y servicios externos (Discord). |
 
 ## Puesta en marcha
 
-Requisitos: Node.js 20.9 o superior y una base de datos PostgreSQL (Neon).
+Requisitos: Node.js 20.9 o superior y una base de datos PostgreSQL (Supabase o Neon).
 
 ```bash
 npm install
@@ -25,7 +35,8 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 
 | Variable | Obligatoria | Uso |
 |---|---|---|
-| `DATABASE_URL` | Sí | Conexión a Neon (usa la cadena *pooled* en Vercel). |
+| `DATABASE_URL` | Sí | Conexión a la base. En Supabase: **Connect → Transaction pooler** (puerto 6543) con la contraseña de la base. |
+| `DATABASE_CA_CERT` | No | Certificado CA de Supabase para verificar el servidor (la conexión va cifrada igual). |
 | `BETTER_AUTH_SECRET` | Sí | Secreto de sesiones (≥ 32 caracteres aleatorios). |
 | `BETTER_AUTH_URL` | Sí | URL pública de la app, p. ej. `https://fleeca.vercel.app`. |
 | `BOOTSTRAP_ADMIN_USERNAME` | Sí (primer arranque) | Usuario que será administrador principal. |
@@ -39,13 +50,14 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 | `npm run dev` / `build` / `start` | Desarrollo, compilación y producción. |
 | `npm run lint` / `typecheck` | ESLint y TypeScript. |
 | `npm run db:migrate` | Aplica las migraciones de `drizzle/`. |
-| `npm run db:generate` | Genera una migración tras cambiar `lib/db/schema.ts`. |
+| `npm run db:generate` | Genera una migración tras cambiar `models/schema.ts`. |
 | `npm run db:studio` | Explorador de la base de datos. |
+| `npm run db:sql` | Regenera `base-de-datos.sql` a partir de las migraciones. |
 
 ### Despliegue en Vercel
 
 1. Define las variables de entorno en el proyecto (Production y Preview).
-2. Ejecuta `npm run db:migrate` una vez contra la base de Neon (desde tu equipo con `DATABASE_URL` de producción).
+2. Ejecuta `npm run db:migrate` una vez contra la base (Supabase o Neon) (desde tu equipo con `DATABASE_URL` de producción).
 3. Despliega. Las migraciones son aditivas y no borran datos.
 
 ## Migraciones
@@ -53,12 +65,13 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 - `drizzle/0000_inicial.sql`: todas las tablas (autenticación, personal, operaciones, vehículos, finanzas, disciplina, comunicados, solicitudes y adjuntos, RRHH, notificaciones, auditoría, configuración y bot). Funciona tanto en una base vacía como en la base anterior: crea solo lo que falta, agrega las columnas nuevas a las tablas de Better Auth y aparta la tabla `employees` anterior como `employees_legacy`.
 - `drizzle/0001_datos_base.sql`: rangos, permisos por defecto y filas de configuración (idempotente, `ON CONFLICT DO NOTHING`).
 - `drizzle/0002_adaptar_base_existente.sql`: si existe `employees_legacy`, importa las fichas aprobadas (rango por nombre; si no coincide, «En Prácticas»), vincula las cuentas con el mismo usuario y las deja aprobadas. Deja constancia en la auditoría. En una base vacía no hace nada.
+- `drizzle/0003_seguridad_supabase.sql`: activa RLS sin políticas en todas las tablas y retira los permisos de los roles públicos de Supabase (`anon`, `authenticated`), así nada queda expuesto por la API REST de Supabase. La app se conecta como `postgres` desde el servidor y no se ve afectada. En Neon no cambia nada visible.
 
 Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
 
 ### Sin instalar nada: script SQL único
 
-`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Neon, pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`.
+`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Supabase (o Neon), pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`.
 
 ### Si ya tenías una base de datos anterior
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { can, requirePageViewer } from "@/lib/server/viewer";
-import { NoAccess } from "@/components/fleeca/ui";
-import { AuditClient } from "./audit-client";
+import { can, requirePageViewer } from "@/controllers/base/session";
+import { NoAccess } from "@/views/components/fleeca/ui";
+import { AuditClient } from "@/views/auditoria/audit-client";
 
 export const metadata: Metadata = { title: "Auditoría" };
 

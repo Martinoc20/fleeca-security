@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { requirePageViewer } from "@/lib/server/viewer";
-import { ProfileClient } from "./profile-client";
+import { requirePageViewer } from "@/controllers/base/session";
+import { ProfileClient } from "@/views/perfil/profile-client";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 

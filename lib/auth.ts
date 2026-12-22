@@ -4,8 +4,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import * as schema from "@/lib/db/schema";
+import { db } from "@/models/db";
+import * as schema from "@/models/schema";
 
 export const USERNAME_PATTERN = /^[a-z0-9_.]{2,32}$/;
 
