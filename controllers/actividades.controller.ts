@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { handler, requirePermission, zUuid } from "@/controllers/base/http";
+import { badRequest, handler, requirePermission, zUuid } from "@/controllers/base/http";
 import { checkPhoto } from "@/controllers/validators/files";
 import { storeFiles } from "@/models/file.model";
 import * as Work from "@/models/work.model";
@@ -10,7 +10,7 @@ type Params = { id: string };
 const TYPES = ["Instalación de alarmas", "Reparación de cámaras", "Reabastecimiento de ATM", "Servicio de escolta"] as const;
 const parseParticipants = (v: FormDataEntryValue | null) => {
   try { const x = JSON.parse(String(v ?? "[]")); return z.array(z.string().uuid()).max(50).parse(x); }
-  catch { throw new Error("La lista de participantes no es válida."); }
+  catch { throw badRequest("La lista de participantes no es válida."); }
 };
 async function readForm(req: Request, kind: "activity" | "job") {
   const form = await req.formData();
@@ -21,10 +21,10 @@ async function readForm(req: Request, kind: "activity" | "job") {
   const title = String(form.get("title") ?? "").trim();
   const type = String(form.get("type") ?? "");
   const status = String(form.get("status") ?? "pendiente");
-  if (kind === "activity" && !TYPES.includes(type as typeof TYPES[number])) throw new Error("Selecciona un tipo de actividad válido.");
-  if (kind === "job" && (title.length < 2 || title.length > 120)) throw new Error("El título debe tener entre 2 y 120 caracteres.");
-  if (description && description.length > 2000) throw new Error("La descripción supera 2000 caracteres.");
-  if (kind === "job" && !["pendiente","en_progreso","completado","cancelado"].includes(status)) throw new Error("Estado de encargo inválido.");
+  if (kind === "activity" && !TYPES.includes(type as typeof TYPES[number])) throw badRequest("Selecciona un tipo de actividad válido.");
+  if (kind === "job" && (title.length < 2 || title.length > 120)) throw badRequest("El título debe tener entre 2 y 120 caracteres.");
+  if (description && description.length > 2000) throw badRequest("La descripción supera 2000 caracteres.");
+  if (kind === "job" && !["pendiente","en_progreso","completado","cancelado"].includes(status)) throw badRequest("Estado de encargo inválido.");
   const file = form.get("image");
   return { participants, vehicleId: vehicle, description, title, type, status, file: file instanceof File && file.size ? file : null };
 }
