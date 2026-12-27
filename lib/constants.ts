@@ -26,6 +26,10 @@ export const PERMISSIONS = {
   "cuentas.gestionar": "Aprobar, rechazar, suspender y vincular cuentas",
   "operaciones.ver": "Ver operaciones",
   "operaciones.gestionar": "Crear y administrar operaciones",
+  "actividades.ver": "Consultar actividades realizadas",
+  "actividades.gestionar": "Registrar y administrar actividades",
+  "encargos.ver": "Consultar encargos",
+  "encargos.gestionar": "Crear y administrar encargos",
   "vehiculos.ver": "Ver vehículos",
   "vehiculos.gestionar": "Registrar y administrar vehículos",
   "finanzas.ver": "Ver finanzas",
@@ -44,16 +48,16 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 
 export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] = [
   { label: "Personal", permissions: ["personal.ver", "personal.crear", "personal.editar", "personal.eliminar", "personal.rangos", "personal.estados", "cuentas.gestionar"] },
-  { label: "Operaciones y vehículos", permissions: ["operaciones.ver", "operaciones.gestionar", "vehiculos.ver", "vehiculos.gestionar"] },
+  { label: "Operaciones, actividades y vehículos", permissions: ["operaciones.ver", "operaciones.gestionar", "actividades.ver", "actividades.gestionar", "encargos.ver", "encargos.gestionar", "vehiculos.ver", "vehiculos.gestionar"] },
   { label: "Finanzas y disciplina", permissions: ["finanzas.ver", "finanzas.gestionar", "disciplina.ver", "disciplina.gestionar"] },
   { label: "Comunicación y RRHH", permissions: ["comunicados.gestionar", "solicitudes.revisar", "rrhh.gestionar"] },
   { label: "Sistema", permissions: ["bot.gestionar", "auditoria.ver", "configuracion.gestionar"] },
 ];
 
-const BASE: Permission[] = ["personal.ver", "operaciones.ver", "vehiculos.ver"];
+const BASE: Permission[] = ["personal.ver", "operaciones.ver", "actividades.ver", "encargos.ver", "vehiculos.ver"];
 const MANDO_MEDIO: Permission[] = [
   ...BASE, "personal.crear", "personal.editar", "personal.estados",
-  "operaciones.gestionar", "vehiculos.gestionar", "finanzas.ver",
+  "operaciones.gestionar", "actividades.gestionar", "encargos.gestionar", "vehiculos.gestionar", "finanzas.ver",
   "disciplina.ver", "disciplina.gestionar", "comunicados.gestionar",
   "solicitudes.revisar", "rrhh.gestionar",
 ];
@@ -65,7 +69,7 @@ export const DEFAULT_RANK_PERMISSIONS: Record<RankName, Permission[]> = {
   Director: ALL_PERMISSIONS.filter((p) => p !== "configuracion.gestionar"),
   "Sub Director": [...MANDO_MEDIO, "personal.rangos", "cuentas.gestionar", "finanzas.gestionar", "auditoria.ver"],
   Coordinador: MANDO_MEDIO,
-  Supervisor: [...BASE, "personal.estados", "operaciones.gestionar", "vehiculos.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar"],
+  Supervisor: [...BASE, "personal.estados", "operaciones.gestionar", "actividades.gestionar", "encargos.gestionar", "vehiculos.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar"],
   RRHH: ["personal.ver", "personal.crear", "personal.editar", "personal.estados", "cuentas.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar", "rrhh.gestionar", "comunicados.gestionar"],
   "Oficial III": BASE,
   "Oficial II": BASE,

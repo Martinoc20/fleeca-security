@@ -254,6 +254,39 @@ export const vehicles = pgTable(
 );
 
 // =====================================================================
+// Actividades y encargos independientes de Operaciones
+// =====================================================================
+
+export const activities = pgTable("activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  type: text("type").notNull(),
+  description: text("description"),
+  vehicleId: uuid("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  imageFileId: uuid("image_file_id").references(() => files.id, { onDelete: "set null" }),
+  performedAt: timestamp("performed_at", { withTimezone: true }).notNull().defaultNow(),
+  createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+  ...timestamps,
+}, (t) => [index("activities_performed_idx").on(t.performedAt)]);
+export const activityParticipants = pgTable("activity_participants", {
+  activityId: uuid("activity_id").notNull().references(() => activities.id, { onDelete: "cascade" }),
+  employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.activityId, t.employeeId] })]);
+export const jobOrders = pgTable("job_orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  description: text("description"),
+  vehicleId: uuid("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  imageFileId: uuid("image_file_id").references(() => files.id, { onDelete: "set null" }),
+  status: text("status").notNull().default("pendiente"),
+  createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+  ...timestamps,
+}, (t) => [index("job_orders_created_idx").on(t.createdAt)]);
+export const jobOrderParticipants = pgTable("job_order_participants", {
+  jobOrderId: uuid("job_order_id").notNull().references(() => jobOrders.id, { onDelete: "cascade" }),
+  employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.jobOrderId, t.employeeId] })]);
+
+// =====================================================================
 // Finanzas
 // =====================================================================
 export const financeTransactions = pgTable(
@@ -518,8 +551,27 @@ export const operationParticipantRelations = relations(operationParticipants, ({
   employee: one(employees, { fields: [operationParticipants.employeeId], references: [employees.id] }),
 }));
 
-export const vehicleRelations = relations(vehicles, ({ one }) => ({
+export const vehicleRelations = relations(vehicles, ({ one, many }) => ({
   assignedEmployee: one(employees, { fields: [vehicles.assignedEmployeeId], references: [employees.id] }),
+  activities: many(activities), jobOrders: many(jobOrders),
+}));
+export const activityRelations = relations(activities, ({ one, many }) => ({
+  vehicle: one(vehicles, { fields: [activities.vehicleId], references: [vehicles.id] }),
+  image: one(files, { fields: [activities.imageFileId], references: [files.id] }),
+  participants: many(activityParticipants),
+}));
+export const activityParticipantRelations = relations(activityParticipants, ({ one }) => ({
+  activity: one(activities, { fields: [activityParticipants.activityId], references: [activities.id] }),
+  employee: one(employees, { fields: [activityParticipants.employeeId], references: [employees.id] }),
+}));
+export const jobOrderRelations = relations(jobOrders, ({ one, many }) => ({
+  vehicle: one(vehicles, { fields: [jobOrders.vehicleId], references: [vehicles.id] }),
+  image: one(files, { fields: [jobOrders.imageFileId], references: [files.id] }),
+  participants: many(jobOrderParticipants),
+}));
+export const jobOrderParticipantRelations = relations(jobOrderParticipants, ({ one }) => ({
+  jobOrder: one(jobOrders, { fields: [jobOrderParticipants.jobOrderId], references: [jobOrders.id] }),
+  employee: one(employees, { fields: [jobOrderParticipants.employeeId], references: [employees.id] }),
 }));
 
 export const financeRelations = relations(financeTransactions, ({ one }) => ({
