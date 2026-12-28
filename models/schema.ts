@@ -24,6 +24,8 @@ import type {
   EmployeeStatus,
   NoticeStatus,
   OperationStatus,
+  ProposalCategory,
+  ProposalStatus,
   RequestStatus,
   RequestType,
   TransactionType,
@@ -513,6 +515,29 @@ export const botSettings = pgTable("bot_settings", {
   updatedById: text("updated_by_id").references(() => user.id, { onDelete: "set null" }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// =====================================================================
+// Propuestas del personal para el Roadmap
+// =====================================================================
+export const roadmapProposals = pgTable(
+  "roadmap_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").$type<ProposalCategory>().notNull(),
+    description: text("description").notNull(),
+    status: text("status").$type<ProposalStatus>().notNull().default("pendiente"),
+    reviewNote: text("review_note"),
+    reviewedById: text("reviewed_by_id").references(() => user.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("roadmap_proposals_employee_idx").on(t.employeeId, t.createdAt),
+    index("roadmap_proposals_status_idx").on(t.status, t.createdAt),
+  ],
+);
 
 // =====================================================================
 // Relaciones
