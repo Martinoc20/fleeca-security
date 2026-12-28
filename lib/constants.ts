@@ -37,6 +37,7 @@ export const PERMISSIONS = {
   "disciplina.ver": "Consultar registros disciplinarios",
   "disciplina.gestionar": "Registrar y administrar novedades disciplinarias",
   "comunicados.gestionar": "Crear, editar, publicar y eliminar comunicados",
+  "roadmap.gestionar": "Revisar propuestas y administrar el Roadmap",
   "solicitudes.revisar": "Revisar solicitudes de ausencia y baja",
   "rrhh.gestionar": "Herramientas de RRHH y candidatos",
   "bot.gestionar": "Configurar Fleeca Bot",
@@ -51,6 +52,7 @@ export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] =
   { label: "Operaciones, actividades y vehículos", permissions: ["operaciones.ver", "operaciones.gestionar", "actividades.ver", "actividades.gestionar", "encargos.ver", "encargos.gestionar", "vehiculos.ver", "vehiculos.gestionar"] },
   { label: "Finanzas y disciplina", permissions: ["finanzas.ver", "finanzas.gestionar", "disciplina.ver", "disciplina.gestionar"] },
   { label: "Comunicación y RRHH", permissions: ["comunicados.gestionar", "solicitudes.revisar", "rrhh.gestionar"] },
+  { label: "Roadmap", permissions: ["roadmap.gestionar"] },
   { label: "Sistema", permissions: ["bot.gestionar", "auditoria.ver", "configuracion.gestionar"] },
 ];
 
@@ -108,6 +110,11 @@ export const REQUEST_TYPES = { ausencia: "Ausencia", baja_actividad: "Baja de ac
 export type RequestType = keyof typeof REQUEST_TYPES;
 export const REQUEST_STATUS = { pendiente: "Pendiente", aprobada: "Aprobada", rechazada: "Rechazada", cancelada: "Cancelada" } as const;
 export type RequestStatus = keyof typeof REQUEST_STATUS;
+
+export const PROPOSAL_CATEGORIES = { nueva_funcion: "Nueva función", mejora: "Mejora existente", automatizacion: "Automatización", diseno: "Diseño", otra: "Otra" } as const;
+export type ProposalCategory = keyof typeof PROPOSAL_CATEGORIES;
+export const PROPOSAL_STATUS = { pendiente: "Pendiente", revision: "En revisión", aprobada: "Aprobada", rechazada: "Rechazada", implementada: "Implementada" } as const;
+export type ProposalStatus = keyof typeof PROPOSAL_STATUS;
 
 export const CANDIDATE_STATUS = { nuevo: "Nuevo", entrevista: "En entrevista", aprobado: "Aprobado", rechazado: "Rechazado", contratado: "Contratado" } as const;
 export type CandidateStatus = keyof typeof CANDIDATE_STATUS;
