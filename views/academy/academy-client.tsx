@@ -96,7 +96,7 @@ export function AcademyClient({ canManage }: { canManage: boolean }) {
           ["mis-cursos", "Mis formaciones"],
           ["certificaciones", "Mis certificaciones"],
         ] as [Tab, string][]).map(([value, label]) => (
-          <Button key={value} size="sm" variant={tab === value ? "primary" : "outline"} onClick={() => setTab(value)}>
+          <Button key={value} size="sm" variant={tab === value ? "primary" : "ghost"} onClick={() => setTab(value)}>
             {label}
           </Button>
         ))}
