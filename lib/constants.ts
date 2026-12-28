@@ -36,6 +36,14 @@ export const PERMISSIONS = {
   "configuracion.gestionar": "Configuración general y matriz de permisos",
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
+
+export const INSTRUCTOR_TYPES = {
+  taser: "Instructor de Taser",
+  porra: "Instructor de porra",
+  rrhh: "Instructor de RRHH",
+  administrativo: "Instructor administrativo",
+} as const;
+export type InstructorType = keyof typeof INSTRUCTOR_TYPES;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 
 export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] = [
