@@ -6,6 +6,7 @@ import { DISCIPLINE_STATUS, DISCIPLINE_TYPES, EMPLOYEE_STATUS, OPERATION_STATUS,
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { Avatar, Badge, EmptyState, InfoItem, Panel, SectionHeading } from "@/views/components/fleeca/ui";
 import { ProfileActions } from "@/views/personal/profile-actions";
+import { InstructorRoles } from "@/views/academy/instructor-roles";
 
 
 /** Vista de la ficha de un empleado. Recibe los datos ya cargados por la ruta. */
@@ -52,6 +53,8 @@ export function ProfileView({ viewer, data }: { viewer: Viewer; data: EmployeePr
           />
         </div>
       </Panel>
+
+      <InstructorRoles employeeId={e.id} initialTypes={e.instructorTypes ?? []} canManage={can(viewer, "academy.gestionar") && !isSelf} />
 
       <div className="grid gap-5 xl:grid-cols-[1fr_1.3fr]">
         <Panel className="p-5">
