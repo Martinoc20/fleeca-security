@@ -18,7 +18,7 @@ export function WorkClient({kind,canManage,rows,employees,vehicles}:{kind:"activ
    <div className="flex items-start justify-between gap-2"><h3 className="text-sm font-bold">{r.title}</h3>{!activity&&<Badge status={r.status}>{({pendiente:"Pendiente",en_progreso:"En progreso",completado:"Completado",cancelado:"Cancelado"} as Record<string,string>)[r.status]??r.status}</Badge>}</div>
    {r.description&&<p className="mt-2 whitespace-pre-line text-xs text-gray-500">{r.description}</p>}
    <p className="mt-3 text-xs text-gray-500">Vehículo: {r.vehicleLabel??"No asignado"}</p><p className="mt-1 text-xs text-gray-500">Participantes: {r.participants.map(p=>p.name).join(", ")||"Ninguno"}</p>
-   <div className="mt-3 flex justify-end gap-2">{canManage&&<><Button size="sm" variant="outline" onClick={()=>{setEdit(r);setOpen(true)}}><Pencil size={13}/> Editar</Button><Button size="sm" variant="outline" onClick={()=>remove(r.id)}><Trash2 size={13}/></Button></>}</div>
+   <div className="mt-3 flex justify-end gap-2">{canManage&&<><Button size="sm" variant="ghost" onClick={()=>{setEdit(r);setOpen(true)}}><Pencil size={13}/> Editar</Button><Button size="sm" variant="ghost" onClick={()=>remove(r.id)}><Trash2 size={13}/></Button></>}</div>
   </Panel>)}</div>}
   {open&&<WorkForm kind={kind} row={edit} employees={employees} vehicles={vehicles} onClose={()=>setOpen(false)}/>}
  </div>;
@@ -35,7 +35,7 @@ function WorkForm({kind,row,employees,vehicles,onClose}:{kind:"activity"|"job";r
    <label className="block text-xs font-medium">Vehículo<select value={vehicle} onChange={e=>setVehicle(e.target.value)} className="mt-1 h-10 w-full rounded-lg border bg-transparent px-3"><option value="">Sin vehículo</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
    <div><p className="mb-2 text-xs font-medium">Participantes</p><div className="max-h-36 overflow-y-auto rounded-lg border p-2">{employees.map(e=><label key={e.id} className="flex items-center gap-2 p-1.5 text-xs"><input type="checkbox" checked={selected.includes(e.id)} onChange={ev=>setSelected(ev.target.checked?[...selected,e.id]:selected.filter(x=>x!==e.id))}/>{e.name}</label>)}</div></div>
    <label className="block text-xs font-medium">Imagen de evidencia (máx. 2 MB)<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="mt-1 block w-full text-xs"/></label>
-   <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancelar</Button><Button type="submit" disabled={busy}>{busy?"Guardando…":"Guardar"}</Button></div>
+   <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" disabled={busy}>{busy?"Guardando…":"Guardar"}</Button></div>
   </form>
  </Modal>;
 }
