@@ -26,6 +26,7 @@ import type {
   OperationStatus,
   ProposalCategory,
   ProposalStatus,
+  InstructorType,
   RequestStatus,
   RequestType,
   TransactionType,
@@ -187,6 +188,7 @@ export const employees = pgTable(
     statusRequestId: uuid("status_request_id"),
     joinedAt: date("joined_at").notNull(),
     notes: text("notes"),
+    instructorTypes: text("instructor_types").$type<InstructorType[]>().notNull().default(sql`'{}'::text[]`),
     photoFileId: uuid("photo_file_id").references(() => files.id, { onDelete: "set null" }),
     userId: text("user_id")
       .unique()
