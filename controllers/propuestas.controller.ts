@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { PROPOSAL_CATEGORIES, PROPOSAL_STATUS, label } from "@/lib/constants";
-import { badRequest, forbidden, handler, notFound, parseJson, requirePermission, requireViewer, zUuid } from "@/controllers/base/http";
+import { PROPOSAL_STATUS, label } from "@/lib/constants";
+import { forbidden, handler, notFound, parseJson, requirePermission, requireViewer, zUuid } from "@/controllers/base/http";
 import * as Proposal from "@/models/proposal.model";
 import { logAudit } from "@/models/audit.model";
 import { notifyPermission, notifyUsers } from "@/models/notification.model";
