@@ -3,16 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
   Building2,
   CheckCircle2,
-  Clock3,
   GraduationCap,
   Lightbulb,
   Send,
   Sparkles,
   Workflow,
-  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import { PROPOSAL_CATEGORIES, PROPOSAL_STATUS, label, type ProposalCategory, type ProposalStatus } from "@/lib/constants";
 import { fmtDateTime } from "@/lib/format";
@@ -33,13 +31,14 @@ type Proposal = {
   reviewerName: string | null;
 };
 
-const versions = [
+const versions: { version: string; title: string; description: string; status: string; current: boolean; featured: boolean; icon: LucideIcon; items: string[] }[] = [
   {
     version: "2.1.0",
     title: "Estructura y herramientas",
     description: "La actualización actual de Fleeca Security.",
     status: "Completada",
     current: true,
+    featured: false,
     icon: CheckCircle2,
     items: [
       "Centro de RRHH y guía de contratación.",
@@ -54,6 +53,8 @@ const versions = [
     title: "Automatización",
     description: "Menos tareas manuales y mejor conexión con Discord.",
     status: "Planificada",
+    current: false,
+    featured: false,
     icon: Workflow,
     items: [
       "Notificaciones automáticas de ascensos.",
@@ -68,6 +69,7 @@ const versions = [
     title: "Desarrollo empresarial",
     description: "Formación, crecimiento y desarrollo del personal.",
     status: "Planificada",
+    current: false,
     featured: true,
     icon: GraduationCap,
     items: [
@@ -85,6 +87,8 @@ const versions = [
     title: "Experiencia del empleado",
     description: "Una plataforma más personal y útil para cada integrante.",
     status: "Planificada",
+    current: false,
+    featured: false,
     icon: Sparkles,
     items: [
       "Perfiles personalizables.",
@@ -98,6 +102,8 @@ const versions = [
     title: "Gestión avanzada",
     description: "Más herramientas para administrar los recursos de Fleeca.",
     status: "Planificada",
+    current: false,
+    featured: false,
     icon: Building2,
     items: [
       "Administración de departamentos.",
