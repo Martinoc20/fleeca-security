@@ -79,7 +79,8 @@ export const updateEnrollment = handler<{id:string}>(async (req,{id}) => {
   } else if(body.action==="asistencia") {
     await Academy.recordAttendance(id,viewer.userId,body.status,body.notes);
   } else {
-    await Academy.evaluate(id,viewer.userId,body.score,body.passed,body.feedback);
+    const issued = await Academy.evaluate(id,viewer.userId,body.score,body.passed,body.feedback);
+    if(!issued) throw badRequest("Para emitir una certificación, la inscripción debe estar aprobada y la asistencia registrada como presente.");
   }
   await logAudit(viewer,{action:`academy.enrollment.${body.action}`,entityType:"academy_enrollment",entityId:id,summary:`Actualizó una inscripción de Fleeca Academy (${body.action})`},req);
   return {ok:true};
