@@ -101,7 +101,7 @@ export async function listUnlinkedEmployees() {
 /** Lista simple para selectores (operaciones, vehículos, disciplina, finanzas). */
 export async function listEmployeeOptions() {
   return db
-    .select({ id: employees.id, fullName: employees.fullName, rankName: ranks.name, rankPosition: ranks.position, status: employees.status })
+    .select({ id: employees.id, fullName: employees.fullName, rankName: ranks.name, rankPosition: ranks.position, status: employees.status, instructorTypes: employees.instructorTypes })
     .from(employees)
     .innerJoin(ranks, eq(ranks.id, employees.rankId))
     .orderBy(asc(ranks.position), asc(employees.fullName));
