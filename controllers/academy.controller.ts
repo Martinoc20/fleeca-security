@@ -1,0 +1,86 @@
+import "server-only";
+import { z } from "zod";
+import { badRequest, handler, notFound, parseJson, requirePermission, requireViewer, zUuid } from "@/controllers/base/http";
+import { logAudit } from "@/models/audit.model";
+import * as Academy from "@/models/academy.model";
+
+const courseSchema = z.object({
+  code: z.string().trim().regex(/^FKA-[0-9]{3}$/),
+  title: z.string().trim().min(3).max(120),
+  category: z.string().trim().min(2).max(60),
+  level: z.string().trim().min(2).max(60),
+  description: z.string().trim().min(10).max(2000),
+  instructorType: z.enum(["taser","porra","rrhh","administrativo"]).nullable(),
+});
+const sessionSchema = z.object({
+  courseId: zUuid,
+  instructorId: zUuid.nullable(),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime().nullable(),
+  location: z.string().trim().max(120).nullable(),
+  capacity: z.number().int().min(1).max(100),
+  notes: z.string().trim().max(1000).nullable(),
+});
+const actionSchema = z.discriminatedUnion("action", [
+  z.object({action:z.literal("aprobar")}),
+  z.object({action:z.literal("rechazar")}),
+  z.object({action:z.literal("asistencia"),status:z.enum(["presente","ausente","justificado"]),notes:z.string().trim().max(500).nullable()}),
+  z.object({action:z.literal("evaluar"),score:z.number().min(0).max(100),passed:z.boolean(),feedback:z.string().trim().max(1000).nullable()}),
+]);
+
+export const list = handler(async (req) => {
+  const viewer = await requireViewer(req);
+  return Academy.listAcademyData(viewer.permissions.includes("academy.gestionar") ? undefined : viewer.employee?.id);
+});
+
+export const createCourse = handler(async (req) => {
+  const viewer = await requirePermission(req,"academy.gestionar");
+  const body = await parseJson(req,courseSchema);
+  const row = await Academy.createCourse({...body,createdById:viewer.userId});
+  await logAudit(viewer,{action:"academy.course.create",entityType:"academy_course",entityId:row.id,summary:`Creó el curso «${body.title}»`},req);
+  return {id:row.id};
+});
+
+export const updateCourse = handler<{id:string}>(async (req,{id}) => {
+  zUuid.parse(id);
+  const viewer = await requirePermission(req,"academy.gestionar");
+  const body = await parseJson(req,courseSchema.omit({code:true}));
+  await Academy.updateCourse(id,body);
+  await logAudit(viewer,{action:"academy.course.update",entityType:"academy_course",entityId:id,summary:`Actualizó el curso «${body.title}»`},req);
+  return {ok:true};
+});
+
+export const createSession = handler(async (req) => {
+  const viewer = await requirePermission(req,"academy.gestionar");
+  const body = await parseJson(req,sessionSchema);
+  if(body.endsAt && new Date(body.endsAt)<=new Date(body.startsAt)) throw badRequest("La fecha de finalización debe ser posterior al inicio.");
+  const row = await Academy.createSession({...body,createdById:viewer.userId});
+  await logAudit(viewer,{action:"academy.session.create",entityType:"academy_session",entityId:row.id,summary:"Programó una sesión de Fleeca Academy"},req);
+  return {id:row.id};
+});
+
+export const enroll = handler<{id:string}>(async (req,{id}) => {
+  zUuid.parse(id);
+  const viewer = await requireViewer(req);
+  if(!viewer.employee) throw badRequest("Tu cuenta no está vinculada a una ficha de empleado.");
+  const row = await Academy.enroll(id,viewer.employee.id);
+  if(!row) throw badRequest("No hay cupos disponibles, la sesión no está abierta o ya existe tu inscripción.");
+  await logAudit(viewer,{action:"academy.enrollment.create",entityType:"academy_enrollment",entityId:row.id,summary:"Solicitó una inscripción a Fleeca Academy"},req);
+  return {id:row.id};
+});
+
+export const updateEnrollment = handler<{id:string}>(async (req,{id}) => {
+  zUuid.parse(id);
+  const viewer = await requirePermission(req,"academy.gestionar");
+  const body = await parseJson(req,actionSchema);
+  if(body.action==="aprobar" || body.action==="rechazar") {
+    const ok=await Academy.reviewEnrollment(id,viewer.userId,body.action==="aprobar"?"aprobada":"rechazada");
+    if(!ok) throw notFound("No se encontró la inscripción o no hay cupos.");
+  } else if(body.action==="asistencia") {
+    await Academy.recordAttendance(id,viewer.userId,body.status,body.notes);
+  } else {
+    await Academy.evaluate(id,viewer.userId,body.score,body.passed,body.feedback);
+  }
+  await logAudit(viewer,{action:`academy.enrollment.${body.action}`,entityType:"academy_enrollment",entityId:id,summary:`Actualizó una inscripción de Fleeca Academy (${body.action})`},req);
+  return {ok:true};
+});
