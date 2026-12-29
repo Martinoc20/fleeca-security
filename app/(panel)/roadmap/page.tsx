@@ -14,7 +14,8 @@ export default async function RoadmapPage() {
   return (
     <RoadmapClient
       canManage={canManage}
-      initialVersions={roadmapVersions.map((v) => ({ version: v.version, title: v.title, description: v.description, status: v.status, current: v.current, featured: v.featured, icon: v.icon, items: v.items }))}\n      canSubmit={!!viewer.employee}
+      initialVersions={roadmapVersions.map((v) => ({ version: v.version, title: v.title, description: v.description, status: v.status, current: v.current, featured: v.featured, icon: v.icon, items: v.items }))}
+      canSubmit={!!viewer.employee}
       proposals={rows.map((p) => ({
         id: p.id,
         title: p.title,
