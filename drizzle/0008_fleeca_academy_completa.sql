@@ -72,3 +72,11 @@ ALTER TABLE academy_enrollments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE academy_attendance ENABLE ROW LEVEL SECURITY;
 ALTER TABLE academy_evaluations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE academy_certifications ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO academy_courses (code,title,category,level,description,instructor_type)
+VALUES
+ ('FKA-001','Certificación Taser','Seguridad','Certificación','Formación supervisada centrada en responsabilidades, prevención, protocolos institucionales y evaluación de conocimientos.','taser'),
+ ('FKA-002','Certificación de porra','Seguridad','Certificación','Formación supervisada sobre normativa interna, prevención de riesgos, proporcionalidad y responsabilidades del personal.','porra'),
+ ('FKA-003','Formación en Recursos Humanos','RRHH','Formación interna','Procesos de selección, entrevistas, incorporación, acompañamiento y gestión documental del personal.','rrhh'),
+ ('FKA-004','Formación administrativa','Administración','Desarrollo profesional','Organización de equipos, seguimiento de actividades, comunicación institucional y toma responsable de decisiones.','administrativo')
+ON CONFLICT (code) DO NOTHING;
