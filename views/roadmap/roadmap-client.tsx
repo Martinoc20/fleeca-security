@@ -136,10 +136,12 @@ export function RoadmapClient({
   proposals,
   canManage,
   canSubmit,
+  initialVersions,
 }: {
   proposals: Proposal[];
   canManage: boolean;
   canSubmit: boolean;
+  initialVersions: RoadmapVersion[];
 }) {
   const router = useRouter();
   const { run, pending } = useAction();
@@ -150,7 +152,7 @@ export function RoadmapClient({
   const [statusDrafts, setStatusDrafts] = useState<Record<string, ProposalStatus>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});\n  const [roadmapVersions, setRoadmapVersions] = useState<RoadmapVersion[]>(initialVersions.length ? initialVersions : versions);\n  const [editorOpen, setEditorOpen] = useState(false);\n  const [editingKey, setEditingKey] = useState<string | null>(null);\n  const [draft, setDraft] = useState<VersionDraft | null>(null);
 
-  const openVersionEditor = (version?: RoadmapVersion) => {\n    const value = version ?? { version: "", title: "", description: "", status: "Planificada", current: false, featured: false, icon: "Workflow", items: [] };\n    setEditingKey(version?.version ?? null);\n    setDraft({ ...value, itemsText: value.items.join("\\n") });\n    setEditorOpen(true);\n  };\n\n  const saveVersionDraft = (event: FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    if (!draft) return;\n    const next: RoadmapVersion = { version: draft.version.trim(), title: draft.title.trim(), description: draft.description.trim(), status: draft.status, current: draft.current, featured: draft.featured, icon: draft.icon, items: draft.itemsText.split("\\n").map((item) => item.trim()).filter(Boolean) };\n    setRoadmapVersions((current) => {\n      const withoutEdited = editingKey ? current.filter((item) => item.version !== editingKey) : current;\n      return [...withoutEdited, next].sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));\n    });\n    setEditorOpen(false);\n    setDraft(null);\n  };\n\n  const persistRoadmap = async () => {\n    const result = await run(() => api("/api/roadmap/versiones", { method: "PUT", body: { versions: roadmapVersions } }), "El Roadmap fue actualizado.");\n    if (result) router.refresh();\n  };\n\n  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const openVersionEditor = (version?: RoadmapVersion) => {\n    const value = version ?? { version: "", title: "", description: "", status: "Planificada", current: false, featured: false, icon: "Workflow", items: [] };\n    setEditingKey(version?.version ?? null);\n    setDraft({ ...value, itemsText: value.items.join("\n") });\n    setEditorOpen(true);\n  };\n\n  const saveVersionDraft = (event: FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    if (!draft) return;\n    const next: RoadmapVersion = { version: draft.version.trim(), title: draft.title.trim(), description: draft.description.trim(), status: draft.status, current: draft.current, featured: draft.featured, icon: draft.icon, items: draft.itemsText.split("\n").map((item) => item.trim()).filter(Boolean) };\n    setRoadmapVersions((current) => {\n      const withoutEdited = editingKey ? current.filter((item) => item.version !== editingKey) : current;\n      return [...withoutEdited, next].sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));\n    });\n    setEditorOpen(false);\n    setDraft(null);\n  };\n\n  const persistRoadmap = async () => {\n    const result = await run(() => api("/api/roadmap/versiones", { method: "PUT", body: { versions: roadmapVersions } }), "El Roadmap fue actualizado.");\n    if (result) router.refresh();\n  };\n\n  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = await run(
       () => api<{ id: string }>("/api/propuestas", { body: { title, category, description } }),
@@ -182,7 +184,7 @@ export function RoadmapClient({
       <PageHeader
         title="Roadmap de Fleeca"
         description="Conoce las próximas actualizaciones y participa en la evolución de la plataforma."
-        action={<div className="flex flex-wrap gap-2">{canManage && <><Button variant="secondary" onClick={() => openVersionEditor()}><Lightbulb size={15} /> Añadir versión</Button><Button onClick={persistRoadmap} loading={pending}>Guardar Roadmap</Button></>}{canSubmit && <Button onClick={() => setFormOpen(true)}><Lightbulb size={16} /> Proponer una idea</Button>}</div>}
+        action={<div className="flex flex-wrap gap-2">{canManage && <><Button variant="subtle" onClick={() => openVersionEditor()}><Lightbulb size={15} /> Añadir versión</Button><Button onClick={persistRoadmap} loading={pending}>Guardar Roadmap</Button></>}{canSubmit && <Button onClick={() => setFormOpen(true)}><Lightbulb size={16} /> Proponer una idea</Button>}</div>}
       />
 
       <Panel className="overflow-hidden border-0 bg-[#10291c] p-6 text-white dark:bg-[#10291c] md:p-8">
@@ -212,8 +214,8 @@ export function RoadmapClient({
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Las funciones pueden ajustarse durante la planificación.</p>
         </div>
         <div className="space-y-4">
-          {versions.map((version) => {
-            const Icon = version.icon;
+          {roadmapVersions.map((version) => {
+            const Icon = ROADMAP_ICONS[version.icon] ?? Workflow;
             return (
               <Panel key={version.version} className={`overflow-hidden p-0 ${version.featured ? "border-[#83c99a] ring-1 ring-[#83c99a]/30 dark:border-[#39744b]" : ""}`}>
                 <details open={version.current} className="group">
