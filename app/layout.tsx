@@ -8,8 +8,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Fleeca Lab | Entorno de pruebas", template: "%s · Fleeca Lab" },
-  description: "Entorno independiente de pruebas y desarrollo de Fleeca Security.",
+  title: { default: "Fleeca Security | Plataforma institucional", template: "%s · Fleeca Security" },
+  description: "Centro administrativo interno de Fleeca Security.",
   robots: { index: false, follow: false },
 };
 
