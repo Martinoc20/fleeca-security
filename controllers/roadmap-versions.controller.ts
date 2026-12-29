@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { forbidden, handler, parseJson, requirePermission, requireViewer } from "@/controllers/base/http";
+import { handler, parseJson, requirePermission, requireViewer } from "@/controllers/base/http";
 import { logAudit } from "@/models/audit.model";
 import { listRoadmapVersions, saveRoadmapVersions } from "@/models/roadmap-version.model";
 
