@@ -541,6 +541,30 @@ export const roadmapProposals = pgTable(
   ],
 );
 
+
+
+// =====================================================================
+// Versiones administrables del Roadmap
+// =====================================================================
+export const roadmapVersions = pgTable(
+  "roadmap_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    version: text("version").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    status: text("status").notNull().default("Planificada"),
+    current: boolean("current").notNull().default(false),
+    featured: boolean("featured").notNull().default(false),
+    icon: text("icon").notNull().default("Workflow"),
+    items: jsonb("items").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    sortOrder: integer("sort_order").notNull().default(0),
+    updatedById: text("updated_by_id").references(() => user.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [index("roadmap_versions_sort_idx").on(t.sortOrder)],
+);
+
 // =====================================================================
 // Relaciones
 // =====================================================================
