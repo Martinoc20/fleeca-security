@@ -169,7 +169,8 @@ export function RoadmapClient({
     const next: RoadmapVersion = { version: draft.version.trim(), title: draft.title.trim(), description: draft.description.trim(), status: draft.status, current: draft.current, featured: draft.featured, icon: draft.icon, items: draft.itemsText.split("\n").map((item) => item.trim()).filter(Boolean) };
     setRoadmapVersions((current) => {
       const withoutEdited = editingKey ? current.filter((item) => item.version !== editingKey) : current;
-      return [...withoutEdited, next].sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));
+      const normalized = next.current ? withoutEdited.map((item) => ({ ...item, current: false })) : withoutEdited;
+      return [...normalized, next].sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));
     });
     setEditorOpen(false);
     setDraft(null);
@@ -274,6 +275,7 @@ export function RoadmapClient({
                     </ul>
                   </div>
                 </details>
+                {canManage && <div className="flex justify-end border-t border-[#edf0ee] px-5 py-2 dark:border-[#2b3b30]"><Button size="sm" variant="subtle" onClick={() => openVersionEditor(version)}>Editar versión</Button></div>}
               </Panel>
             );
           })}
