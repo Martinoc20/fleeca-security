@@ -68,8 +68,8 @@ function Brand() {
         <ShieldCheck size={25} />
       </div>
       <div>
-        <p className="text-[18px] font-extrabold tracking-[0.12em] text-[#087c45] dark:text-[#79d99e]">FLEECA LAB</p>
-        <p className="text-[10px] font-semibold tracking-[0.24em] text-gray-500">ENTORNO DE PRUEBAS</p>
+        <p className="text-[18px] font-extrabold tracking-[0.12em] text-[#087c45] dark:text-[#79d99e]">FLEECA SECURITY</p>
+        <p className="text-[10px] font-semibold tracking-[0.24em] text-gray-500">PLATAFORMA INSTITUCIONAL</p>
       </div>
     </div>
   );
