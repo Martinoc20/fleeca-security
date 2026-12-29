@@ -43,6 +43,10 @@ export async function recordAttendance(id:string,actorId:string,status:"presente
   await db.execute(sql`INSERT INTO academy_attendance (enrollment_id,status,notes,recorded_by_id) VALUES (${id},${status},${notes},${actorId}) ON CONFLICT (enrollment_id) DO UPDATE SET status=EXCLUDED.status,notes=EXCLUDED.notes,recorded_by_id=EXCLUDED.recorded_by_id,recorded_at=now()`);
 }
 export async function evaluate(id:string,actorId:string,score:number,passed:boolean,feedback:string|null) {
+  if(passed) {
+    const eligible=await db.execute(sql`SELECT en.id FROM academy_enrollments en JOIN academy_attendance a ON a.enrollment_id=en.id WHERE en.id=${id} AND en.status='aprobada' AND a.status='presente' LIMIT 1`);
+    if(!eligible.rows.length) return false;
+  }
   await db.execute(sql`INSERT INTO academy_evaluations (enrollment_id,score,passed,feedback,evaluated_by_id) VALUES (${id},${score},${passed},${feedback},${actorId}) ON CONFLICT (enrollment_id) DO UPDATE SET score=EXCLUDED.score,passed=EXCLUDED.passed,feedback=EXCLUDED.feedback,evaluated_by_id=EXCLUDED.evaluated_by_id,evaluated_at=now()`);
   if(passed) {
     const code=`FKA-${new Date().getFullYear()}-${id.replaceAll("-","").slice(0,8).toUpperCase()}`;
@@ -50,4 +54,5 @@ export async function evaluate(id:string,actorId:string,score:number,passed:bool
   } else {
     await db.execute(sql`UPDATE academy_certifications SET status='revocada' WHERE enrollment_id=${id}`);
   }
+  return true;
 }
