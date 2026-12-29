@@ -5,7 +5,7 @@ import { logAudit } from "@/models/audit.model";
 import { listRoadmapVersions, saveRoadmapVersions } from "@/models/roadmap-version.model";
 
 const versionSchema = z.object({
-  version: z.string().trim().min(1).max(20).regex(/^\\d+\\.\\d+\\.\\d+$/, "Usa el formato X.Y.Z."),
+  version: z.string().trim().min(1).max(20).regex(/^\d+\.\d+\.\d+$/, "Usa el formato X.Y.Z."),
   title: z.string().trim().min(2).max(100),
   description: z.string().trim().max(500),
   status: z.enum(["Planificada", "En desarrollo", "En pruebas", "Completada", "Pausada"]),
