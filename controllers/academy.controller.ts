@@ -44,7 +44,7 @@ export const createCourse = handler(async (req) => {
 export const updateCourse = handler<{id:string}>(async (req,{id}) => {
   zUuid.parse(id);
   const viewer = await requirePermission(req,"academy.gestionar");
-  const body = await parseJson(req,courseSchema.omit({code:true}));
+  const body = await parseJson(req,courseSchema.omit({code:true}).extend({active:z.boolean().optional()}));
   await Academy.updateCourse(id,body);
   await logAudit(viewer,{action:"academy.course.update",entityType:"academy_course",entityId:id,summary:`Actualizó el curso «${body.title}»`},req);
   return {ok:true};
