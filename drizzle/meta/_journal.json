@@ -29,6 +29,41 @@
       "when": 1797919503673,
       "tag": "0003_seguridad_supabase",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798437300000,
+      "tag": "0004_actividades_encargos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798450800000,
+      "tag": "0005_roadmap_propuestas",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798498584424,
+      "tag": "0006_academy_instructor_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0007_roadmap_versiones_editables",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798503600000,
+      "tag": "0008_fleeca_academy_completa",
+      "breakpoints": true
     }
   ]
 }

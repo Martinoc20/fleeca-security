@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { EMPLOYEE_STATUS, label } from "@/lib/constants";
+import { EMPLOYEE_STATUS, INSTRUCTOR_TYPES, label } from "@/lib/constants";
 import {
   badRequest,
   conflict,
@@ -130,6 +130,7 @@ const patchSchema = z
     joinedAt: zDate,
     rankId: z.coerce.number().int().positive(),
     status: zEnum(EMPLOYEE_STATUS),
+    instructorTypes: z.array(z.enum(Object.keys(INSTRUCTOR_TYPES) as [keyof typeof INSTRUCTOR_TYPES & string, ...(keyof typeof INSTRUCTOR_TYPES & string)[]])).max(4),
   })
   .partial();
 
@@ -141,6 +142,7 @@ export const update = handler<P>(async (req, { id }) => {
   const emp = await loadManageableEmployee(viewer, id);
 
   const infoFields = ["fullName", "discordUsername", "badgeNumber", "phone", "notes", "joinedAt"] as const;
+  if (body.instructorTypes !== undefined && !viewer.permissions.includes("academy.gestionar")) throw forbidden("No tienes permiso para administrar instructores.");
   const touchesInfo = infoFields.some((f) => body[f] !== undefined);
   if (touchesInfo && !viewer.permissions.includes("personal.editar")) throw forbidden("No tienes permiso para editar empleados.");
   if (body.rankId !== undefined && body.rankId !== emp.rankId && !viewer.permissions.includes("personal.rangos"))
@@ -150,6 +152,7 @@ export const update = handler<P>(async (req, { id }) => {
 
   const changesToSave: Employee.EmployeeUpdate = {};
   for (const f of infoFields) if (body[f] !== undefined) (changesToSave as Record<string, unknown>)[f] = body[f];
+  if (body.instructorTypes !== undefined) changesToSave.instructorTypes = [...new Set(body.instructorTypes)];
 
   if (body.discordUsername && body.discordUsername !== emp.discordUsername) {
     if (await Employee.findEmployeeByDiscord(body.discordUsername, id)) throw conflict("Otro empleado ya usa ese usuario de Discord.");
@@ -175,6 +178,7 @@ export const update = handler<P>(async (req, { id }) => {
   if (newRankName) changes.push(`rango ${emp.rankName} → ${newRankName}`);
   if (changesToSave.status) changes.push(`estado ${label(EMPLOYEE_STATUS, emp.status)} → ${label(EMPLOYEE_STATUS, changesToSave.status)}`);
   if (touchesInfo) changes.push("datos de la ficha");
+  if (body.instructorTypes !== undefined) changes.push("especialidades de instructor");
 
   if (newRankName) {
     await logAudit(viewer, { action: "empleado.rango", entityType: "empleado", entityId: id, summary: `Cambió el rango de ${emp.fullName}: ${emp.rankName} → ${newRankName}`, metadata: { from: emp.rankName, to: newRankName } }, req);
@@ -184,6 +188,9 @@ export const update = handler<P>(async (req, { id }) => {
   if (changesToSave.status) {
     await logAudit(viewer, { action: "empleado.estado", entityType: "empleado", entityId: id, summary: `Cambió el estado de ${emp.fullName}: ${label(EMPLOYEE_STATUS, emp.status)} → ${label(EMPLOYEE_STATUS, changesToSave.status)}` }, req);
     await notifyUsers([emp.userId], { title: "Cambio de estado laboral", body: `Tu estado ahora es ${label(EMPLOYEE_STATUS, changesToSave.status)}.`, link: `/personal/${id}`, category: "personal" });
+  }
+  if (body.instructorTypes !== undefined) {
+    await logAudit(viewer, { action: "academy.instructor_roles", entityType: "empleado", entityId: id, summary: `Actualizó las especialidades de instructor de ${emp.fullName}`, metadata: { instructorTypes: body.instructorTypes } }, req);
   }
   if (touchesInfo) {
     await logAudit(viewer, { action: "empleado.editar", entityType: "empleado", entityId: id, summary: `Editó la ficha de ${emp.fullName}`, metadata: { fields: infoFields.filter((f) => body[f] !== undefined) } }, req);

@@ -24,6 +24,9 @@ import type {
   EmployeeStatus,
   NoticeStatus,
   OperationStatus,
+  ProposalCategory,
+  ProposalStatus,
+  InstructorType,
   RequestStatus,
   RequestType,
   TransactionType,
@@ -185,6 +188,7 @@ export const employees = pgTable(
     statusRequestId: uuid("status_request_id"),
     joinedAt: date("joined_at").notNull(),
     notes: text("notes"),
+    instructorTypes: text("instructor_types").$type<InstructorType[]>().notNull().default(sql`'{}'::text[]`),
     photoFileId: uuid("photo_file_id").references(() => files.id, { onDelete: "set null" }),
     userId: text("user_id")
       .unique()
@@ -252,6 +256,39 @@ export const vehicles = pgTable(
   },
   (t) => [uniqueIndex("vehicles_plate_uq").on(t.plate)],
 );
+
+// =====================================================================
+// Actividades y encargos independientes de Operaciones
+// =====================================================================
+
+export const activities = pgTable("activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  type: text("type").notNull(),
+  description: text("description"),
+  vehicleId: uuid("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  imageFileId: uuid("image_file_id").references(() => files.id, { onDelete: "set null" }),
+  performedAt: timestamp("performed_at", { withTimezone: true }).notNull().defaultNow(),
+  createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+  ...timestamps,
+}, (t) => [index("activities_performed_idx").on(t.performedAt)]);
+export const activityParticipants = pgTable("activity_participants", {
+  activityId: uuid("activity_id").notNull().references(() => activities.id, { onDelete: "cascade" }),
+  employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.activityId, t.employeeId] })]);
+export const jobOrders = pgTable("job_orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  description: text("description"),
+  vehicleId: uuid("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  imageFileId: uuid("image_file_id").references(() => files.id, { onDelete: "set null" }),
+  status: text("status").notNull().default("pendiente"),
+  createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+  ...timestamps,
+}, (t) => [index("job_orders_created_idx").on(t.createdAt)]);
+export const jobOrderParticipants = pgTable("job_order_participants", {
+  jobOrderId: uuid("job_order_id").notNull().references(() => jobOrders.id, { onDelete: "cascade" }),
+  employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.jobOrderId, t.employeeId] })]);
 
 // =====================================================================
 // Finanzas
@@ -482,6 +519,53 @@ export const botSettings = pgTable("bot_settings", {
 });
 
 // =====================================================================
+// Propuestas del personal para el Roadmap
+// =====================================================================
+export const roadmapProposals = pgTable(
+  "roadmap_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    employeeId: uuid("employee_id").notNull().references(() => employees.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").$type<ProposalCategory>().notNull(),
+    description: text("description").notNull(),
+    status: text("status").$type<ProposalStatus>().notNull().default("pendiente"),
+    reviewNote: text("review_note"),
+    reviewedById: text("reviewed_by_id").references(() => user.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("roadmap_proposals_employee_idx").on(t.employeeId, t.createdAt),
+    index("roadmap_proposals_status_idx").on(t.status, t.createdAt),
+  ],
+);
+
+
+
+// =====================================================================
+// Versiones administrables del Roadmap
+// =====================================================================
+export const roadmapVersions = pgTable(
+  "roadmap_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    version: text("version").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    status: text("status").notNull().default("Planificada"),
+    current: boolean("current").notNull().default(false),
+    featured: boolean("featured").notNull().default(false),
+    icon: text("icon").notNull().default("Workflow"),
+    items: jsonb("items").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    sortOrder: integer("sort_order").notNull().default(0),
+    updatedById: text("updated_by_id").references(() => user.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [index("roadmap_versions_sort_idx").on(t.sortOrder)],
+);
+
+// =====================================================================
 // Relaciones
 // =====================================================================
 export const userRelations = relations(user, ({ one, many }) => ({
@@ -518,8 +602,27 @@ export const operationParticipantRelations = relations(operationParticipants, ({
   employee: one(employees, { fields: [operationParticipants.employeeId], references: [employees.id] }),
 }));
 
-export const vehicleRelations = relations(vehicles, ({ one }) => ({
+export const vehicleRelations = relations(vehicles, ({ one, many }) => ({
   assignedEmployee: one(employees, { fields: [vehicles.assignedEmployeeId], references: [employees.id] }),
+  activities: many(activities), jobOrders: many(jobOrders),
+}));
+export const activityRelations = relations(activities, ({ one, many }) => ({
+  vehicle: one(vehicles, { fields: [activities.vehicleId], references: [vehicles.id] }),
+  image: one(files, { fields: [activities.imageFileId], references: [files.id] }),
+  participants: many(activityParticipants),
+}));
+export const activityParticipantRelations = relations(activityParticipants, ({ one }) => ({
+  activity: one(activities, { fields: [activityParticipants.activityId], references: [activities.id] }),
+  employee: one(employees, { fields: [activityParticipants.employeeId], references: [employees.id] }),
+}));
+export const jobOrderRelations = relations(jobOrders, ({ one, many }) => ({
+  vehicle: one(vehicles, { fields: [jobOrders.vehicleId], references: [vehicles.id] }),
+  image: one(files, { fields: [jobOrders.imageFileId], references: [files.id] }),
+  participants: many(jobOrderParticipants),
+}));
+export const jobOrderParticipantRelations = relations(jobOrderParticipants, ({ one }) => ({
+  jobOrder: one(jobOrders, { fields: [jobOrderParticipants.jobOrderId], references: [jobOrders.id] }),
+  employee: one(employees, { fields: [jobOrderParticipants.employeeId], references: [employees.id] }),
 }));
 
 export const financeRelations = relations(financeTransactions, ({ one }) => ({

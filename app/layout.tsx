@@ -13,18 +13,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Aplica el tema guardado antes del primer pintado para evitar parpadeos.
 const themeScript = `try{var t=localStorage.getItem("fleeca-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="min-h-full">
-        <FeedbackProvider>{children}</FeedbackProvider>
-      </body>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body className="min-h-full"><FeedbackProvider>{children}</FeedbackProvider></body>
     </html>
   );
 }
