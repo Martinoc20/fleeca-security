@@ -31,7 +31,16 @@ type Proposal = {
   reviewerName: string | null;
 };
 
-const versions: { version: string; title: string; description: string; status: string; current: boolean; featured: boolean; icon: LucideIcon; items: string[] }[] = [
+type RoadmapVersion = {
+  version: string; title: string; description: string; status: string;
+  current: boolean; featured: boolean; icon: string; items: string[];
+};
+type VersionDraft = Omit<RoadmapVersion, "items"> & { itemsText: string };
+const ROADMAP_ICONS: Record<string, LucideIcon> = {
+  CheckCircle2, Workflow, GraduationCap, Sparkles, Building2, Lightbulb,
+};
+
+const versions: RoadmapVersion[] = [
   {
     version: "2.1.0",
     title: "Estructura y herramientas",
@@ -39,7 +48,7 @@ const versions: { version: string; title: string; description: string; status: s
     status: "Completada",
     current: true,
     featured: false,
-    icon: CheckCircle2,
+    icon: "CheckCircle2",
     items: [
       "Centro de RRHH y guía de contratación.",
       "Expedientes e historial del personal.",
@@ -55,7 +64,7 @@ const versions: { version: string; title: string; description: string; status: s
     status: "Planificada",
     current: false,
     featured: false,
-    icon: Workflow,
+    icon: "Workflow",
     items: [
       "Notificaciones automáticas de ascensos.",
       "Avisos de ausencias y bajas de actividad.",
@@ -71,7 +80,7 @@ const versions: { version: string; title: string; description: string; status: s
     status: "Planificada",
     current: false,
     featured: true,
-    icon: GraduationCap,
+    icon: "GraduationCap",
     items: [
       "Fleeca Academy: academia interna de formación.",
       "Formación teórica en protocolos de seguridad, prevención y responsabilidades.",
@@ -89,7 +98,7 @@ const versions: { version: string; title: string; description: string; status: s
     status: "Planificada",
     current: false,
     featured: false,
-    icon: Sparkles,
+    icon: "Sparkles",
     items: [
       "Perfiles personalizables.",
       "Reconocimientos visibles e historial laboral.",
@@ -104,7 +113,7 @@ const versions: { version: string; title: string; description: string; status: s
     status: "Planificada",
     current: false,
     featured: false,
-    icon: Building2,
+    icon: "Building2",
     items: [
       "Administración de departamentos.",
       "Gestión de recursos empresariales.",
@@ -139,9 +148,9 @@ export function RoadmapClient({
   const [category, setCategory] = useState<ProposalCategory>("nueva_funcion");
   const [description, setDescription] = useState("");
   const [statusDrafts, setStatusDrafts] = useState<Record<string, ProposalStatus>>({});
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});\n  const [roadmapVersions, setRoadmapVersions] = useState<RoadmapVersion[]>(initialVersions.length ? initialVersions : versions);\n  const [editorOpen, setEditorOpen] = useState(false);\n  const [editingKey, setEditingKey] = useState<string | null>(null);\n  const [draft, setDraft] = useState<VersionDraft | null>(null);
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const openVersionEditor = (version?: RoadmapVersion) => {\n    const value = version ?? { version: "", title: "", description: "", status: "Planificada", current: false, featured: false, icon: "Workflow", items: [] };\n    setEditingKey(version?.version ?? null);\n    setDraft({ ...value, itemsText: value.items.join("\\n") });\n    setEditorOpen(true);\n  };\n\n  const saveVersionDraft = (event: FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    if (!draft) return;\n    const next: RoadmapVersion = { version: draft.version.trim(), title: draft.title.trim(), description: draft.description.trim(), status: draft.status, current: draft.current, featured: draft.featured, icon: draft.icon, items: draft.itemsText.split("\\n").map((item) => item.trim()).filter(Boolean) };\n    setRoadmapVersions((current) => {\n      const withoutEdited = editingKey ? current.filter((item) => item.version !== editingKey) : current;\n      return [...withoutEdited, next].sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));\n    });\n    setEditorOpen(false);\n    setDraft(null);\n  };\n\n  const persistRoadmap = async () => {\n    const result = await run(() => api("/api/roadmap/versiones", { method: "PUT", body: { versions: roadmapVersions } }), "El Roadmap fue actualizado.");\n    if (result) router.refresh();\n  };\n\n  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = await run(
       () => api<{ id: string }>("/api/propuestas", { body: { title, category, description } }),
@@ -173,7 +182,7 @@ export function RoadmapClient({
       <PageHeader
         title="Roadmap de Fleeca"
         description="Conoce las próximas actualizaciones y participa en la evolución de la plataforma."
-        action={canSubmit && <Button onClick={() => setFormOpen(true)}><Lightbulb size={16} /> Proponer una idea</Button>}
+        action={<div className="flex flex-wrap gap-2">{canManage && <><Button variant="secondary" onClick={() => openVersionEditor()}><Lightbulb size={15} /> Añadir versión</Button><Button onClick={persistRoadmap} loading={pending}>Guardar Roadmap</Button></>}{canSubmit && <Button onClick={() => setFormOpen(true)}><Lightbulb size={16} /> Proponer una idea</Button>}</div>}
       />
 
       <Panel className="overflow-hidden border-0 bg-[#10291c] p-6 text-white dark:bg-[#10291c] md:p-8">
@@ -187,7 +196,7 @@ export function RoadmapClient({
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100/60">Versión actual</p>
-            <p className="mt-2 text-3xl font-extrabold">2.1.0</p>
+            <p className="mt-2 text-3xl font-extrabold">{roadmapVersions.find((v) => v.current)?.version ?? "—"}</p>
             <div className="mt-3 flex items-center gap-2 text-xs text-emerald-100"><CheckCircle2 size={14} /> Completada</div>
           </div>
         </div>
@@ -239,6 +248,7 @@ export function RoadmapClient({
             );
           })}
         </div>
+        {canManage && <p className="text-xs text-gray-500">Los cambios se guardan en la base de datos al pulsar «Guardar Roadmap».</p>}
       </section>
 
       <section className="space-y-4">
@@ -300,6 +310,29 @@ export function RoadmapClient({
         </div>
         {canSubmit ? <Button onClick={() => setFormOpen(true)}><Send size={14} /> Enviar propuesta</Button> : <p className="text-xs text-gray-500">Tu cuenta debe estar vinculada a una ficha de empleado.</p>}
       </Panel>
+
+      <Modal open={editorOpen} onClose={() => setEditorOpen(false)} title={editingKey ? "Editar versión" : "Añadir versión"} description="Administra el contenido que verá todo el personal en el Roadmap.">
+        {draft && <form onSubmit={saveVersionDraft} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input label="Versión (X.Y.Z)" value={draft.version} onChange={(e) => setDraft({ ...draft, version: e.target.value })} required placeholder="2.6.0" />
+            <Select label="Estado" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>
+              {["Planificada", "En desarrollo", "En pruebas", "Completada", "Pausada"].map((status) => <option key={status} value={status}>{status}</option>)}
+            </Select>
+          </div>
+          <Input label="Título" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} required maxLength={100} />
+          <TextArea label="Descripción" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={500} />
+          <Select label="Icono" value={draft.icon} onChange={(e) => setDraft({ ...draft, icon: e.target.value })}>
+            {Object.keys(ROADMAP_ICONS).map((icon) => <option key={icon} value={icon}>{icon}</option>)}
+          </Select>
+          <TextArea label="Elementos (uno por línea)" value={draft.itemsText} onChange={(e) => setDraft({ ...draft, itemsText: e.target.value })} rows={7} placeholder="Nueva función\nMejora del sistema\n..." />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.current} onChange={(e) => setDraft({ ...draft, current: e.target.checked })} /> Versión actual</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.featured} onChange={(e) => setDraft({ ...draft, featured: e.target.checked })} /> Destacar versión</label>
+          <div className="flex flex-wrap justify-between gap-2 pt-2">
+            {editingKey && <Button variant="danger" onClick={() => { setRoadmapVersions((items) => items.filter((item) => item.version !== editingKey)); setEditorOpen(false); }}>Eliminar versión</Button>}
+            <div className="ml-auto flex gap-2"><Button variant="ghost" onClick={() => setEditorOpen(false)}>Cancelar</Button><Button type="submit">Aplicar cambios</Button></div>
+          </div>
+        </form>}
+      </Modal>
 
       <Modal open={formOpen} onClose={() => setFormOpen(false)} title="Enviar una propuesta" description="Describe tu idea con claridad. La Cúpula podrá revisarla y actualizar su estado.">
         <form onSubmit={submit} className="space-y-4">
