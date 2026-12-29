@@ -57,6 +57,13 @@
       "when": 1798500000000,
       "tag": "0007_roadmap_versiones_editables",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798503600000,
+      "tag": "0008_fleeca_academy_completa",
+      "breakpoints": true
     }
   ]
 }
