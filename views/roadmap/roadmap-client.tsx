@@ -206,30 +206,35 @@ export function RoadmapClient({
           {versions.map((version) => {
             const Icon = version.icon;
             return (
-              <Panel key={version.version} className={`p-5 md:p-6 ${version.featured ? "border-[#83c99a] ring-1 ring-[#83c99a]/30 dark:border-[#39744b]" : ""}`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${version.current ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : "bg-[#f0f6f2] text-[#087c45] dark:bg-[#20372a] dark:text-[#79d99e]"}`}>
-                      <Icon size={21} />
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold">{version.version} · {version.title}</h3>
-                        <Badge tone={version.current ? "green" : version.featured ? "violet" : "gray"}>{version.status}</Badge>
-                        {version.featured && <Badge tone="green">Destacada</Badge>}
+              <Panel key={version.version} className={`overflow-hidden p-0 ${version.featured ? "border-[#83c99a] ring-1 ring-[#83c99a]/30 dark:border-[#39744b]" : ""}`}>
+                <details open={version.current} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 md:p-6 [&::-webkit-details-marker]:hidden">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${version.current ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : "bg-[#f0f6f2] text-[#087c45] dark:bg-[#20372a] dark:text-[#79d99e]"}`}>
+                        <Icon size={21} />
                       </div>
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{version.description}</p>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-bold">{version.version} · {version.title}</h3>
+                          <Badge tone={version.current ? "green" : version.featured ? "violet" : "gray"}>{version.status}</Badge>
+                          {version.featured && <Badge tone="green">Destacada</Badge>}
+                        </div>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{version.description}</p>
+                      </div>
                     </div>
+                    <span className="shrink-0 text-xs font-semibold text-[#087c45] group-open:rotate-180 dark:text-[#79d99e]">⌄</span>
+                  </summary>
+                  <div className="border-t border-[#edf0ee] px-5 pb-5 pt-4 dark:border-[#2b3b30] md:px-6">
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {version.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#15945a]" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-                <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-                  {version.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#15945a]" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                </details>
               </Panel>
             );
           })}
