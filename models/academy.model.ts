@@ -20,8 +20,8 @@ export async function createCourse(v: {code:string;title:string;category:string;
   const r = await db.execute(sql`INSERT INTO academy_courses (code,title,category,level,description,instructor_type,created_by_id) VALUES (${v.code},${v.title},${v.category},${v.level},${v.description},${v.instructorType},${v.createdById}) RETURNING id`);
   return r.rows[0] as {id:string};
 }
-export async function updateCourse(id:string,v:{title:string;category:string;level:string;description:string;instructorType:string|null;active:boolean}) {
-  await db.execute(sql`UPDATE academy_courses SET title=${v.title},category=${v.category},level=${v.level},description=${v.description},instructor_type=${v.instructorType},active=${v.active},updated_at=now() WHERE id=${id}`);
+export async function updateCourse(id:string,v:{title:string;category:string;level:string;description:string;instructorType:string|null;active?:boolean}) {
+  await db.execute(sql`UPDATE academy_courses SET title=${v.title},category=${v.category},level=${v.level},description=${v.description},instructor_type=${v.instructorType},active=COALESCE(${v.active ?? null},active),updated_at=now() WHERE id=${id}`);
 }
 export async function createSession(v:{courseId:string;instructorId:string|null;startsAt:string;endsAt:string|null;location:string|null;capacity:number;notes:string|null;createdById:string}) {
   const r=await db.execute(sql`INSERT INTO academy_sessions (course_id,instructor_id,starts_at,ends_at,location,capacity,notes,created_by_id) VALUES (${v.courseId},${v.instructorId},${v.startsAt},${v.endsAt},${v.location},${v.capacity},${v.notes},${v.createdById}) RETURNING id`);
