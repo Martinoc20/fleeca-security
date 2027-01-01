@@ -3,15 +3,17 @@ import {useState} from "react";
 import {Award,Building2,ClipboardList,Plus,Shield,Users,Zap,GraduationCap} from "lucide-react";
 import {api,useAction} from "@/views/components/fleeca/feedback";
 import {Badge,Button,EmptyState,PageHeader,Panel} from "@/views/components/fleeca/ui";
+type Application={id:string;employee_name:string;division_code:string;opposition_title:string;status:string;created_at:string};
 type Division={id:string;code:string;name:string;description:string;leader_name:string|null;leader_employee_id:string|null;member_count:number;is_member:boolean;open_opposition:{id:string;title:string;description:string;requirements:string}|null};
 const icons:Record<string,typeof Shield>={PR:Users,TD:Shield,RRD:Zap,EPD:Award,IFA:GraduationCap};
-export function DivisionsClient({divisions,canManage,employeeId,hasEmployee}:{divisions:Division[];canManage:boolean;employeeId:string|null;hasEmployee:boolean}){
+export function DivisionsClient({divisions,applications,canManage,employeeId,hasEmployee}:{divisions:Division[];applications:Application[];canManage:boolean;employeeId:string|null;hasEmployee:boolean}){
  const [selected,setSelected]=useState<Division|null>(null);
  const [op,setOp]=useState({title:"",description:"",requirements:""});
  const [answers,setAnswers]=useState("");
  const [showCreate,setShowCreate]=useState(false);
  const {run,pending}=useAction();
  const refresh=()=>window.location.reload();
+ const review=(id:string,status:"aceptada"|"rechazada")=>run(()=>api(`/api/divisiones/solicitudes/${id}`,{method:"PATCH",body:{status,note:null}}),status==="aceptada"?"Integrante incorporado a la división.":"Solicitud rechazada.").then(ok=>ok&&refresh());
  const create=()=>selected&&run(()=>api("/api/divisiones",{method:"POST",body:{divisionId:selected.id,...op}}),"Convocatoria creada.").then(v=>v&&refresh());
  const apply=(id:string)=>run(()=>api(`/api/divisiones/${id}/inscripcion`,{method:"POST",body:{answers:{presentacion:answers}}}),"Solicitud enviada.").then(v=>v&&refresh());
  return <div className="space-y-6">
@@ -25,6 +27,7 @@ export function DivisionsClient({divisions,canManage,employeeId,hasEmployee}:{di
     {(canManage||d.leader_employee_id===employeeId)&&<Button className="mt-4" size="sm" variant="outline" onClick={()=>{setSelected(d);setShowCreate(true)}}><Plus size={14}/> Abrir oposición</Button>}
    </Panel>})}
   </div>
+  {applications.some(a=>a.status==="pendiente")&&<section className="space-y-3"><h2 className="text-lg font-bold">Solicitudes pendientes</h2>{applications.filter(a=>a.status==="pendiente").map(a=><Panel key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{a.employee_name} · {a.division_code}</p><p className="mt-1 text-xs text-gray-500">{a.opposition_title} · {new Date(a.created_at).toLocaleDateString("es-CO")}</p></div><div className="flex gap-2"><Button size="sm" onClick={()=>review(a.id,"aceptada")} loading={pending}>Aceptar</Button><Button size="sm" variant="outline" onClick={()=>review(a.id,"rechazada")} loading={pending}>Rechazar</Button></div></Panel>)}</section>}
   {divisions.length===0&&<Panel className="p-6"><EmptyState icon={Building2} title="No hay divisiones configuradas" description="Ejecuta la migración 0009 para crear las divisiones iniciales."/></Panel>}
   {showCreate&&selected&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"><Panel className="w-full max-w-lg space-y-3 p-5"><div className="flex items-center justify-between"><h2 className="font-bold">Nueva oposición · {selected.code}</h2><button onClick={()=>setShowCreate(false)}>✕</button></div><input className="w-full rounded-lg border p-2 text-sm dark:bg-[#17231b]" placeholder="Nombre de la convocatoria" value={op.title} onChange={e=>setOp({...op,title:e.target.value})}/><textarea className="w-full rounded-lg border p-2 text-sm dark:bg-[#17231b]" placeholder="Descripción" value={op.description} onChange={e=>setOp({...op,description:e.target.value})}/><textarea className="w-full rounded-lg border p-2 text-sm dark:bg-[#17231b]" placeholder="Requisitos" value={op.requirements} onChange={e=>setOp({...op,requirements:e.target.value})}/><div className="flex justify-end gap-2"><Button variant="ghost" onClick={()=>setShowCreate(false)}>Cancelar</Button><Button onClick={create} loading={pending}>Publicar convocatoria</Button></div></Panel></div>}
  </div>
