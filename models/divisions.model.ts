@@ -46,7 +46,7 @@ export async function getDivisionApplicationReviewerUserId(fileId:string) {
  return (r.rows[0] as {user_id:string}|undefined)?.user_id??null;
 }
 export async function listApplicationsForManagers() {
-  const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code
+  const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code,(SELECT COALESCE(json_agg(json_build_object('id',f.file_id,'name',fl.name,'mime_type',fl.mime_type)), '[]'::json) FROM division_application_files f JOIN files fl ON fl.id=f.file_id WHERE f.application_id=a.id) AS attachments,
     FROM division_applications a JOIN employees e ON e.id=a.employee_id JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
     ORDER BY a.created_at DESC`);
   return r.rows;
@@ -73,7 +73,7 @@ export async function isDivisionLeader(divisionId:string,employeeId:string) {
  return r.rows.length>0;
 }
 export async function listApplicationsForLeader(employeeId:string) {
- const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code
+ const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code,(SELECT COALESCE(json_agg(json_build_object('id',f.file_id,'name',fl.name,'mime_type',fl.mime_type)), '[]'::json) FROM division_application_files f JOIN files fl ON fl.id=f.file_id WHERE f.application_id=a.id) AS attachments,
  FROM division_applications a JOIN employees e ON e.id=a.employee_id JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
  WHERE d.leader_employee_id=${employeeId} ORDER BY a.created_at DESC`);
  return r.rows;
