@@ -262,56 +262,46 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
 
   return (
     <div className="min-h-screen bg-[#f6f9f7] text-[#202923] dark:bg-[#101a14] dark:text-[#e8f1eb]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[258px] flex-col border-r border-[#e7eee9] bg-white dark:border-[#29382e] dark:bg-[#17231b] lg:flex">
-        <div className="flex h-[82px] items-center border-b border-[#edf0ee] px-6 dark:border-[#29382e]">
-          <Link href="/">
-            <Brand />
-          </Link>
-        </div>
-        <div className="flex-1 overflow-y-auto px-4 py-6">
-          {groups.map(({ group, items }) => (
-            <div key={group} className="mb-6">
-              <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.17em] text-gray-400">{group}</p>
-              <nav className="space-y-1">{items.map(navLink)}</nav>
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-[#edf0ee] p-4 dark:border-[#29382e]">
-          <Link href={viewer.employeeId ? `/personal/${viewer.employeeId}` : "/perfil"} className="flex w-full items-center gap-3 rounded-xl bg-[#f7f9f8] p-3 text-left hover:bg-[#eef4f0] dark:bg-[#202e24] dark:hover:bg-[#243329]">
-            <Avatar name={viewer.name} fileId={viewer.photoFileId} />
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-xs">{viewer.name}</b>
-              <small className="text-[10px] text-gray-500">{viewer.rankName ?? (viewer.isSuperAdmin ? "Administrador principal" : "Sin ficha vinculada")}</small>
-            </span>
-          </Link>
-          <p className="mt-4 text-center text-[10px] text-gray-400">FLEECA SECURITY · v1.2.0</p>
-        </div>
-      </aside>
-
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button onClick={() => setMobileOpen(false)} className="absolute inset-0 bg-black/40" aria-label="Cerrar menú" />
-          <aside className="absolute inset-y-0 left-0 flex w-[285px] flex-col overflow-y-auto bg-white p-5 dark:bg-[#17231b]">
-            <div className="mb-7 flex items-center justify-between">
-              <Brand />
-              <button onClick={() => setMobileOpen(false)} aria-label="Cerrar menú">
+        <div className="fixed inset-0 z-40">
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+            aria-label="Cerrar menú"
+          />
+          <aside className="absolute inset-y-0 left-0 z-50 flex w-[min(86vw,285px)] flex-col overflow-y-auto border-r border-[#e7eee9] bg-white p-5 shadow-2xl dark:border-[#29382e] dark:bg-[#17231b] lg:w-[258px] lg:p-0">
+            <div className="flex h-[62px] items-center justify-between border-b border-[#edf0ee] pb-4 dark:border-[#29382e] lg:h-[82px] lg:px-6">
+              <Link href="/" onClick={() => setMobileOpen(false)}><Brand /></Link>
+              <button onClick={() => setMobileOpen(false)} aria-label="Cerrar menú" className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#29382e]">
                 <X size={20} />
               </button>
             </div>
-            {groups.map(({ group, items }) => (
-              <div key={group} className="mb-5">
-                <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.17em] text-gray-400">{group}</p>
-                <nav className="space-y-1">{items.map(navLink)}</nav>
-              </div>
-            ))}
+            <div className="flex-1 overflow-y-auto py-6 lg:px-4">
+              {groups.map(({ group, items }) => (
+                <div key={group} className="mb-6">
+                  <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.17em] text-gray-400">{group}</p>
+                  <nav className="space-y-1">{items.map(navLink)}</nav>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-[#edf0ee] pt-4 dark:border-[#29382e] lg:p-4">
+              <Link href={viewer.employeeId ? `/personal/${viewer.employeeId}` : "/perfil"} onClick={() => setMobileOpen(false)} className="flex w-full items-center gap-3 rounded-xl bg-[#f7f9f8] p-3 text-left hover:bg-[#eef4f0] dark:bg-[#202e24] dark:hover:bg-[#243329]">
+                <Avatar name={viewer.name} fileId={viewer.photoFileId} />
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-xs">{viewer.name}</b>
+                  <small className="text-[10px] text-gray-500">{viewer.rankName ?? (viewer.isSuperAdmin ? "Administrador principal" : "Sin ficha vinculada")}</small>
+                </span>
+              </Link>
+              <p className="mt-4 text-center text-[10px] text-gray-400">FLEECA SECURITY · PÚBLICA 2.0.0 · LAB 2.1.0</p>
+            </div>
           </aside>
         </div>
       )}
 
-      <main className="lg:pl-[258px]">
+      <main>
         <header className="sticky top-0 z-20 flex h-[82px] items-center justify-between gap-3 border-b border-[#e7eee9] bg-white/95 px-4 backdrop-blur-xl dark:border-[#29382e] dark:bg-[#17231b]/95 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#29382e] lg:hidden" aria-label="Abrir menú">
+            <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#29382e]" aria-label="Abrir menú">
               <Menu size={20} />
             </button>
             <div className="min-w-0">
@@ -360,7 +350,7 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
           {children}
           <footer className="flex flex-wrap justify-between gap-2 border-t border-[#e7eee9] pt-5 text-[10px] text-gray-400 dark:border-[#29382e]">
             <span>Fleeca Security · Plataforma institucional</span>
-            <span>GTAHub · SAES · v1.2.0</span>
+            <span>Pública 2.0.0 · Fleeca Lab 2.1.0</span>
           </footer>
         </div>
       </main>
