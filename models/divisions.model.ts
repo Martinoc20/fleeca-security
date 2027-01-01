@@ -47,3 +47,14 @@ export async function reviewApplication(v:{id:string;status:"aceptada"|"rechazad
   const r=await db.execute(sql`UPDATE division_applications SET status='rechazada',review_note=${v.note},reviewed_by_id=${v.reviewerId},reviewed_at=now() WHERE id=${v.id} AND status='pendiente' RETURNING id`);
   return r.rows.length>0;
 }
+
+export async function isDivisionLeader(divisionId:string,employeeId:string) {
+ const r=await db.execute(sql`SELECT 1 FROM divisions WHERE id=${divisionId} AND leader_employee_id=${employeeId} AND active=true LIMIT 1`);
+ return r.rows.length>0;
+}
+export async function listApplicationsForLeader(employeeId:string) {
+ const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code
+ FROM division_applications a JOIN employees e ON e.id=a.employee_id JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
+ WHERE d.leader_employee_id=${employeeId} ORDER BY a.created_at DESC`);
+ return r.rows;
+}
