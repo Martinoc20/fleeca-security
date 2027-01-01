@@ -18,8 +18,8 @@ export async function createOpposition(v:{divisionId:string;title:string;descrip
   const r=await db.execute(sql`INSERT INTO division_oppositions(division_id,title,description,requirements,form_schema,created_by_id) VALUES(${v.divisionId},${v.title},${v.description},${v.requirements},${JSON.stringify(v.formSchema??[])}::jsonb,${v.createdById}) RETURNING id`);
   return r.rows[0] as {id:string};
 }
-export async function applyToOpposition(v:{oppositionId:string;employeeId:string;answers:Record<string,string>;fileIds?:string[]}) {
-  return transaction(async tx=>{
+export async function applyToOpposition(v:{oppositionId:string;employeeId:string;answers:Record<string,string>;fileIds?:string[]}, existingTx?: import("@/models/db").Tx) {
+  const run=async (tx:import("@/models/db").Tx)=>{
     const r=await tx.execute(sql`INSERT INTO division_applications(opposition_id,employee_id,answers)
       SELECT o.id,${v.employeeId},${JSON.stringify(v.answers)}::jsonb FROM division_oppositions o
       WHERE o.id=${v.oppositionId} AND o.status='abierta' AND (o.closes_at IS NULL OR o.closes_at>now())
@@ -28,7 +28,8 @@ export async function applyToOpposition(v:{oppositionId:string;employeeId:string
     if(!row) return undefined;
     for(const fileId of v.fileIds??[]) await tx.execute(sql`INSERT INTO division_application_files(application_id,file_id) VALUES(${row.id},${fileId}) ON CONFLICT DO NOTHING`);
     return row;
-  });
+  };
+  return existingTx ? run(existingTx) : transaction(run);
 }
 export async function listApplicationsForEmployee(employeeId:string) {
  const r=await db.execute(sql`SELECT a.id,a.status,a.review_note,a.created_at,o.title AS opposition_title,d.code AS division_code,d.name AS division_name,
