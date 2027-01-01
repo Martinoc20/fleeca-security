@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { db } from "@/models/db";
+import { db, transaction } from "@/models/db";
 
 export async function listDivisions(employeeId?:string) {
   const r=await db.execute(sql`
@@ -14,16 +14,35 @@ export async function listDivisions(employeeId?:string) {
   `);
   return r.rows;
 }
-export async function createOpposition(v:{divisionId:string;title:string;description:string;requirements:string;createdById:string}) {
-  const r=await db.execute(sql`INSERT INTO division_oppositions(division_id,title,description,requirements,created_by_id) VALUES(${v.divisionId},${v.title},${v.description},${v.requirements},${v.createdById}) RETURNING id`);
+export async function createOpposition(v:{divisionId:string;title:string;description:string;requirements:string;createdById:string;formSchema?:{id:string;label:string;required:boolean}[]}) {
+  const r=await db.execute(sql`INSERT INTO division_oppositions(division_id,title,description,requirements,form_schema,created_by_id) VALUES(${v.divisionId},${v.title},${v.description},${v.requirements},${JSON.stringify(v.formSchema??[])}::jsonb,${v.createdById}) RETURNING id`);
   return r.rows[0] as {id:string};
 }
-export async function applyToOpposition(v:{oppositionId:string;employeeId:string;answers:Record<string,string>}) {
-  const r=await db.execute(sql`INSERT INTO division_applications(opposition_id,employee_id,answers)
-    SELECT o.id,${v.employeeId},${JSON.stringify(v.answers)}::jsonb FROM division_oppositions o
-    WHERE o.id=${v.oppositionId} AND o.status='abierta' AND (o.closes_at IS NULL OR o.closes_at>now())
-    ON CONFLICT(opposition_id,employee_id) DO NOTHING RETURNING id`);
-  return r.rows[0] as {id:string}|undefined;
+export async function applyToOpposition(v:{oppositionId:string;employeeId:string;answers:Record<string,string>;fileIds?:string[]}) {
+  return transaction(async tx=>{
+    const r=await tx.execute(sql`INSERT INTO division_applications(opposition_id,employee_id,answers)
+      SELECT o.id,${v.employeeId},${JSON.stringify(v.answers)}::jsonb FROM division_oppositions o
+      WHERE o.id=${v.oppositionId} AND o.status='abierta' AND (o.closes_at IS NULL OR o.closes_at>now())
+      ON CONFLICT(opposition_id,employee_id) DO NOTHING RETURNING id`);
+    const row=r.rows[0] as {id:string}|undefined;
+    if(!row) return undefined;
+    for(const fileId of v.fileIds??[]) await tx.execute(sql`INSERT INTO division_application_files(application_id,file_id) VALUES(${row.id},${fileId}) ON CONFLICT DO NOTHING`);
+    return row;
+  });
+}
+export async function listApplicationsForEmployee(employeeId:string) {
+ const r=await db.execute(sql`SELECT a.id,a.status,a.review_note,a.created_at,o.title AS opposition_title,d.code AS division_code,d.name AS division_name,
+ (SELECT count(*)::int FROM division_application_files f WHERE f.application_id=a.id) AS attachment_count
+ FROM division_applications a JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
+ WHERE a.employee_id=${employeeId} ORDER BY a.created_at DESC`);
+ return r.rows;
+}
+export async function getDivisionApplicationReviewerUserId(fileId:string) {
+ const r=await db.execute(sql`SELECT u.id AS user_id FROM division_application_files f
+ JOIN division_applications a ON a.id=f.application_id JOIN division_oppositions o ON o.id=a.opposition_id
+ JOIN divisions d ON d.id=o.division_id JOIN employees e ON e.id=d.leader_employee_id JOIN "user" u ON u.id=e.user_id
+ WHERE f.file_id=${fileId} LIMIT 1`);
+ return (r.rows[0] as {user_id:string}|undefined)?.user_id??null;
 }
 export async function listApplicationsForManagers() {
   const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code
