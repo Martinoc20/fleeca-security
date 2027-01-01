@@ -5,7 +5,7 @@ import {api,useAction} from "@/views/components/fleeca/feedback";
 import {Badge,Button,EmptyState,PageHeader,Panel} from "@/views/components/fleeca/ui";
 
 type Question={id:string;label:string;required:boolean};
-type Application={id:string;employee_name?:string;division_code:string;opposition_title:string;status:string;created_at:string;review_note?:string|null;answers?:Record<string,string>;attachment_count?:number};
+type Application={id:string;employee_name?:string;division_code:string;opposition_title:string;status:string;created_at:string;review_note?:string|null;answers?:Record<string,string>;attachment_count?:number;attachments?:{id:string;name:string;mime_type?:string|null}[]};
 type Division={id:string;code:string;name:string;description:string;leader_name:string|null;leader_employee_id:string|null;member_count:number;is_member:boolean;open_opposition:{id:string;title:string;description:string;requirements:string;form_schema?:Question[]}|null};
 const icons:Record<string,typeof Shield>={PR:Users,TD:Shield,RRD:Zap,EPD:Award,IFA:GraduationCap};
 const statusLabel:Record<string,string>={pendiente:"En revisión",aceptada:"Aceptada",rechazada:"No aceptada"};
