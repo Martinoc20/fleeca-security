@@ -54,6 +54,7 @@ export type ShellViewer = {
   name: string;
   username: string;
   rankName: string | null;
+  rankPosition: number | null;
   employeeId: string | null;
   photoFileId: string | null;
   isSuperAdmin: boolean;
@@ -77,6 +78,18 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [switchingRank, setSwitchingRank] = useState(false);
+
+  async function changeLabRank(event: React.ChangeEvent<HTMLSelectElement>) {
+    const rankPosition = Number(event.target.value);
+    setSwitchingRank(true);
+    try {
+      const response = await fetch("/api/lab/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rankPosition }) });
+      if (!response.ok) throw new Error("No se pudo cambiar la ficha");
+      router.refresh();
+    } catch { window.alert("No se pudo cambiar la ficha de prueba."); }
+    finally { setSwitchingRank(false); }
+  }
 
   const nav = useMemo(() => NAV.filter((n) => !n.permission || viewer.permissions.includes(n.permission)), [viewer.permissions]);
   const current = [...NAV, ...EXTRA_TITLES].filter((n) => isActive(pathname, n.href)).sort((a, b) => b.href.length - a.href.length)[0];
@@ -187,6 +200,7 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
                 </div>
               )}
             </div>
+            <select aria-label="Cambiar ficha de prueba" title="Cambiar identidad de Fleeca Lab" value={viewer.rankPosition ?? 1} onChange={changeLabRank} disabled={switchingRank} className="h-10 max-w-[150px] rounded-xl border border-[#e7ece8] bg-white px-2 text-xs font-semibold text-gray-600 outline-none focus:border-[#087c45] disabled:opacity-60 dark:border-[#35473a] dark:bg-[#101a14] dark:text-gray-200 sm:max-w-[190px]"><option value={1}>Lab · Cúpula</option><option value={2}>Lab · CEO</option><option value={3}>Lab · Director</option><option value={4}>Lab · Sub Director</option><option value={5}>Lab · Coordinador</option><option value={6}>Lab · Supervisor</option><option value={7}>Lab · RRHH</option><option value={8}>Lab · Oficial III</option><option value={9}>Lab · Oficial II</option><option value={10}>Lab · Oficial I</option><option value={11}>Lab · En Prácticas</option></select>
             <ThemeToggle />
             <UserMenu />
           </div>
