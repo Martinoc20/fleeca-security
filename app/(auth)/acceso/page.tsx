@@ -27,7 +27,7 @@ export default function AccessPage(){
    <label className="block text-xs font-semibold">Clave privada</label>
    <div className="relative"><LockKeyhole size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/><input autoFocus type="password" required value={password} onChange={e=>setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-[#dce7df] bg-white pl-10 pr-3 text-sm outline-none focus:border-[#087c45] dark:border-[#35473a] dark:bg-[#101a14]" placeholder="Clave de Fleeca Lab"/></div>
    {error&&<p role="alert" className="text-xs text-rose-600">{error}</p>}
-   <Button type="submit" block loading={pending}>Entrar a Fleeca Lab</Button>
+   <Button type="submit" loading={pending} className="w-full">Entrar a Fleeca Lab</Button>
   </form>
  </Panel>;
 }
