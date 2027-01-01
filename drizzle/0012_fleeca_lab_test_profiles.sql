@@ -1,7 +1,7 @@
 -- Perfiles de prueba de Fleeca Lab: una ficha por cada rango.
 -- No vincular a cuentas reales ni utilizar en producción.
 INSERT INTO employees (full_name, discord_username, rank_id, status, joined_at, created_by_id, created_at, updated_at)
-SELECT seed.full_name, seed.discord_username, ranks.id, 'activo', CURRENT_DATE, 'fleeca-lab-system', now(), now()
+SELECT seed.full_name, seed.discord_username, ranks.id, 'activo', CURRENT_DATE, NULL, now(), now()
 FROM (VALUES
   ('LAB · Cúpula', 'lab-test-rank-1', 'Cúpula'),
   ('LAB · CEO', 'lab-test-rank-2', 'CEO'),
