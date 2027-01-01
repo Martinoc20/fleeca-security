@@ -64,6 +64,20 @@
       "when": 1798503600000,
       "tag": "0008_fleeca_academy_completa",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798803600000,
+      "tag": "0009_divisiones",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798807200000,
+      "tag": "0010_fleeca_lab_system_user",
+      "breakpoints": true
     }
   ]
 }
