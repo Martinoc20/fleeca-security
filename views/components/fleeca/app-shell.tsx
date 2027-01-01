@@ -8,6 +8,48 @@ import type { Permission } from "@/lib/constants";
 import { NAV, NAV_GROUPS, EXTRA_TITLES, type NavItem } from "./nav";
 import { Avatar, cx } from "./ui";
 
+export function useTheme() {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+  }, []);
+  const toggle = useCallback(() => {
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try { localStorage.setItem("fleeca-theme", next); } catch {}
+    setTheme(next);
+  }, []);
+  return { theme, toggle };
+}
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { theme, toggle } = useTheme();
+  return (
+    <button onClick={toggle} title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+      aria-label="Cambiar tema"
+      className={cx("grid h-10 w-10 place-items-center rounded-xl border border-[#e7ece8] text-gray-500 hover:bg-gray-50 dark:border-[#35473a] dark:text-gray-300 dark:hover:bg-[#243329]", className)}>
+      {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#087c45] text-white"><ShieldCheck size={25} /></div>
+      <div>
+        <p className="text-[18px] font-extrabold tracking-[0.12em] text-[#087c45] dark:text-[#79d99e]">FLEECA SECURITY</p>
+        <p className="text-[10px] font-semibold tracking-[0.24em] text-gray-500">PLATAFORMA INSTITUCIONAL</p>
+      </div>
+    </div>
+  );
+}
+
 export type ShellViewer = {
   name: string;
   username: string;
