@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, ClipboardList, ClipboardCheck, BriefcaseBusiness, CarFront, Wallet,
-  ShieldAlert, Megaphone, History, Settings, Bot, FolderOpen, UserSearch, Bell, UserRound,
+  ShieldAlert, Megaphone, History, Settings, Bot, FolderOpen, UserSearch,
   GraduationCap, Building2, type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/constants";
