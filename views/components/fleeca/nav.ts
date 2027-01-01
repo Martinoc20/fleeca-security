@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, ClipboardList, ClipboardCheck, BriefcaseBusiness, CarFront, Wallet,
   ShieldAlert, Megaphone, History, Settings, Bot, FolderOpen, UserSearch, Bell, UserRound,
-  Lightbulb, GraduationCap, type LucideIcon,
+  GraduationCap, type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/constants";
 
@@ -9,7 +9,6 @@ export type NavItem = { label: string; href: string; icon: LucideIcon; group: st
 export const NAV_GROUPS = ["GENERAL", "GESTIÓN", "EMPLEADOS", "COMUNICACIÓN", "SISTEMA"] as const;
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, group: "GENERAL" },
-  { label: "Roadmap", href: "/roadmap", icon: Lightbulb, group: "GENERAL" },
   { label: "Personal", href: "/personal", icon: Users, group: "GESTIÓN", permission: "personal.ver" },
   { label: "Operaciones", href: "/operaciones", icon: ClipboardList, group: "GESTIÓN", permission: "operaciones.ver" },
   { label: "Actividades", href: "/actividades", icon: ClipboardCheck, group: "GESTIÓN", permission: "actividades.ver" },
