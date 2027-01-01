@@ -6,7 +6,7 @@ import {
 import type { Permission } from "@/lib/constants";
 
 export type NavItem = { label: string; href: string; icon: LucideIcon; group: string; permission?: Permission };
-export const NAV_GROUPS = ["GENERAL", "GESTIÓN", "EMPLEADOS", "COMUNICACIÓN", "SISTEMA"] as const;
+export const NAV_GROUPS = ["GENERAL", "GESTIÓN", "FLEECA ACADEMY", "EMPLEADOS", "COMUNICACIÓN", "SISTEMA"] as const;
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, group: "GENERAL" },
   { label: "Personal", href: "/personal", icon: Users, group: "GESTIÓN", permission: "personal.ver" },
@@ -18,7 +18,7 @@ export const NAV: NavItem[] = [
   { label: "Finanzas", href: "/finanzas", icon: Wallet, group: "GESTIÓN", permission: "finanzas.ver" },
   { label: "Disciplina", href: "/disciplina", icon: ShieldAlert, group: "GESTIÓN", permission: "disciplina.ver" },
   { label: "Recursos", href: "/recursos", icon: FolderOpen, group: "EMPLEADOS" },
-  { label: "Fleeca Academy", href: "/academy", icon: GraduationCap, group: "EMPLEADOS" },
+  { label: "Fleeca Academy", href: "/academy", icon: GraduationCap, group: "FLEECA ACADEMY" },
   { label: "RRHH", href: "/rrhh", icon: UserSearch, group: "EMPLEADOS", permission: "rrhh.gestionar" },
   { label: "Comunicados", href: "/comunicados", icon: Megaphone, group: "COMUNICACIÓN" },
   { label: "Fleeca Bot", href: "/fleeca-bot", icon: Bot, group: "SISTEMA", permission: "bot.gestionar" },
