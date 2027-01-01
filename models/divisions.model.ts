@@ -35,6 +35,9 @@ export async function applyToOpposition(v:{oppositionId:string;employeeId:string
   };
   return existingTx ? run(existingTx) : transaction(run);
 }
+export async function attachFilesToApplication(applicationId:string,fileIds:string[],tx:import("@/models/db").Tx) {
+ for(const fileId of fileIds) await tx.execute(sql`INSERT INTO division_application_files(application_id,file_id) VALUES(${applicationId},${fileId}) ON CONFLICT DO NOTHING`);
+}
 export async function listApplicationsForEmployee(employeeId:string) {
  const r=await db.execute(sql`SELECT a.id,a.status,a.review_note,a.created_at,o.title AS opposition_title,d.code AS division_code,d.name AS division_name,
  (SELECT count(*)::int FROM division_application_files f WHERE f.application_id=a.id) AS attachment_count
