@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from "react";
 import { LogOut, Menu, Moon, Search, ShieldCheck, Sun, X } from "lucide-react";
 import type { Permission } from "@/lib/constants";
 import { NAV, NAV_GROUPS, EXTRA_TITLES, type NavItem } from "./nav";
@@ -80,7 +80,7 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
   const [search, setSearch] = useState("");
   const [switchingRank, setSwitchingRank] = useState(false);
 
-  async function changeLabRank(event: React.ChangeEvent<HTMLSelectElement>) {
+  async function changeLabRank(event: ChangeEvent<HTMLSelectElement>) {
     const rankPosition = Number(event.target.value);
     setSwitchingRank(true);
     try {
