@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { connection } from "next/server";
 import { unstable_rethrow } from "next/navigation";
-import { loadViewer, type Viewer } from "@/models/viewer.model";
+import type { Viewer } from "@/models/viewer.model";
+import { getLabViewer } from "@/lib/lab-viewer";
 import type { Permission } from "@/lib/constants";
 
 import { HttpError, badRequest, forbidden, unauthorized } from "@/lib/errors";
@@ -100,7 +101,7 @@ function setupProblem(error: unknown): string | null {
 }
 
 export async function requireViewer(req: Request): Promise<Viewer> {
-  const viewer = await loadViewer(req.headers);
+  const viewer = getLabViewer();
   if (!viewer) throw unauthorized();
   if (viewer.accountStatus !== "aprobada") throw forbidden("Tu cuenta no está aprobada.");
   return viewer;
