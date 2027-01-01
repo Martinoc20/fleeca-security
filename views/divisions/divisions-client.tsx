@@ -19,6 +19,7 @@ export function DivisionsClient({divisions,applications,myApplications,canManage
  const [files,setFiles]=useState<File[]>([]);
  const [showCreate,setShowCreate]=useState(false);
  const [expandedReview,setExpandedReview]=useState<string|null>(null);
+ const [applyingDivisionId,setApplyingDivisionId]=useState<string|null>(null);
  const {run,pending}=useAction();
  const refresh=()=>window.location.reload();
  const review=(id:string,status:"aceptada"|"rechazada")=>run(()=>api(`/api/divisiones/solicitudes/${id}`,{method:"PATCH",body:{status,note:null}}),status==="aceptada"?"Integrante incorporado a la división.":"Solicitud rechazada.").then(ok=>ok&&refresh());
@@ -43,11 +44,15 @@ export function DivisionsClient({divisions,applications,myApplications,canManage
     {d.open_opposition&&<div className="mt-4 space-y-3 rounded-xl bg-[#f4f8f5] p-3 dark:bg-[#202e24]">
      <div><b className="text-sm">{d.open_opposition.title}</b><p className="mt-1 text-xs text-gray-500">{d.open_opposition.description}</p><p className="mt-2 text-xs"><b>Requisitos:</b> {d.open_opposition.requirements||"Consultar con el líder."}</p></div>
      {hasEmployee&&!d.is_member&&<div className="space-y-2 border-t border-[#dce9df] pt-3 dark:border-[#35473a]">
+      <Button size="sm" disabled={!d.open_opposition} onClick={()=>setApplyingDivisionId(applyingDivisionId===d.id?null:d.id)}>{applyingDivisionId===d.id?"Cerrar formulario":"Postularme"}</Button>
+      {!d.open_opposition&&<p className="text-xs text-gray-500">El líder todavía no ha abierto una convocatoria para esta división.</p>}
+      {applyingDivisionId===d.id&&d.open_opposition&&<>
       <p className="text-xs font-semibold">Formulario de postulación</p>
       {questions.length?questions.map(q=><label key={q.id} className="block space-y-1 text-xs"><span>{q.label}{q.required?" *":""}</span><textarea required={q.required} value={answers[q.id]??""} onChange={e=>setAnswers(v=>({...v,[q.id]:e.target.value}))} className="w-full rounded-lg border bg-white p-2 text-xs dark:bg-[#17231b]"/></label>):<label className="block space-y-1 text-xs"><span>Presentación</span><textarea value={answers.presentacion??""} onChange={e=>setAnswers(v=>({...v,presentacion:e.target.value}))} placeholder="Cuéntanos por qué deseas ingresar..." className="w-full rounded-lg border bg-white p-2 text-xs dark:bg-[#17231b]"/></label>}
       <label className="block space-y-1 text-xs"><span className="flex items-center gap-1"><Paperclip size={13}/> Imágenes o documentos (máx. 4 MB en total)</span><input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" onChange={e=>setFiles(Array.from(e.target.files??[]))} className="block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 dark:file:bg-[#17231b]"/></label>
       {files.length>0&&<p className="text-[11px] text-gray-500">{files.map(f=>f.name).join(" · ")}</p>}
       <Button size="sm" onClick={()=>apply(d.open_opposition!.id)} loading={pending}>Enviar postulación</Button>
+      </>}
      </div>}
     </div>}
     {(canManage||d.leader_employee_id===employeeId)&&<Button className="mt-4" size="sm" variant="ghost" onClick={()=>{setSelected(d);setShowCreate(true);setQuestions([]);setOp({title:"",description:"",requirements:""});}}><Plus size={14}/> Abrir oposición</Button>}
