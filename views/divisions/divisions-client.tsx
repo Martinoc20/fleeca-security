@@ -3,9 +3,9 @@ import {useState} from "react";
 import {Award,Building2,ClipboardList,Plus,Shield,Users,Zap,GraduationCap} from "lucide-react";
 import {api,useAction} from "@/views/components/fleeca/feedback";
 import {Badge,Button,EmptyState,PageHeader,Panel} from "@/views/components/fleeca/ui";
-type Division={id:string;code:string;name:string;description:string;leader_name:string|null;member_count:number;is_member:boolean;open_opposition:{id:string;title:string;description:string;requirements:string}|null};
+type Division={id:string;code:string;name:string;description:string;leader_name:string|null;leader_employee_id:string|null;member_count:number;is_member:boolean;open_opposition:{id:string;title:string;description:string;requirements:string}|null};
 const icons:Record<string,typeof Shield>={PR:Users,TD:Shield,RRD:Zap,EPD:Award,IFA:GraduationCap};
-export function DivisionsClient({divisions,canManage,hasEmployee}:{divisions:Division[];canManage:boolean;hasEmployee:boolean}){
+export function DivisionsClient({divisions,canManage,employeeId,hasEmployee}:{divisions:Division[];canManage:boolean;employeeId:string|null;hasEmployee:boolean}){
  const [selected,setSelected]=useState<Division|null>(null);
  const [op,setOp]=useState({title:"",description:"",requirements:""});
  const [answers,setAnswers]=useState("");
@@ -22,7 +22,7 @@ export function DivisionsClient({divisions,canManage,hasEmployee}:{divisions:Div
     <p className="mt-4 text-xs font-bold tracking-widest text-[#087c45]">{d.code}</p><h2 className="mt-1 text-lg font-bold">{d.name}</h2><p className="mt-2 min-h-12 text-sm leading-6 text-gray-500">{d.description}</p>
     <div className="mt-4 flex flex-wrap gap-3 border-t pt-4 text-xs text-gray-500"><span className="flex items-center gap-1"><Users size={14}/>{d.member_count} integrantes</span><span>Líder: {d.leader_name??"Sin asignar"}</span></div>
     {d.open_opposition&&<div className="mt-4 rounded-xl bg-[#f4f8f5] p-3 dark:bg-[#202e24]"><b className="text-sm">{d.open_opposition.title}</b><p className="mt-1 text-xs text-gray-500">{d.open_opposition.description}</p><p className="mt-2 text-xs"><b>Requisitos:</b> {d.open_opposition.requirements||"Consultar con el líder."}</p>{hasEmployee&&!d.is_member&&<div className="mt-3 space-y-2"><textarea value={answers} onChange={e=>setAnswers(e.target.value)} placeholder="Cuéntanos por qué deseas ingresar..." className="w-full rounded-lg border bg-white p-2 text-xs dark:bg-[#17231b]"/><Button size="sm" onClick={()=>apply(d.open_opposition!.id)} loading={pending}>Postularme</Button></div>}</div>}
-    {canManage&&<Button className="mt-4" size="sm" variant="outline" onClick={()=>{setSelected(d);setShowCreate(true)}}><Plus size={14}/> Abrir oposición</Button>}
+    {(canManage||d.leader_employee_id===employeeId)&&<Button className="mt-4" size="sm" variant="outline" onClick={()=>{setSelected(d);setShowCreate(true)}}><Plus size={14}/> Abrir oposición</Button>}
    </Panel>})}
   </div>
   {divisions.length===0&&<Panel className="p-6"><EmptyState icon={Building2} title="No hay divisiones configuradas" description="Ejecuta la migración 0009 para crear las divisiones iniciales."/></Panel>}
