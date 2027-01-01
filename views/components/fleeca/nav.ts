@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, ClipboardList, ClipboardCheck, BriefcaseBusiness, CarFront, Wallet,
   ShieldAlert, Megaphone, History, Settings, Bot, FolderOpen, UserSearch, Bell, UserRound,
-  GraduationCap, type LucideIcon,
+  GraduationCap, Building2, type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "@/lib/constants";
 
@@ -10,6 +10,7 @@ export const NAV_GROUPS = ["GENERAL", "GESTIÓN", "EMPLEADOS", "COMUNICACIÓN", 
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, group: "GENERAL" },
   { label: "Personal", href: "/personal", icon: Users, group: "GESTIÓN", permission: "personal.ver" },
+  { label: "Divisiones", href: "/divisiones", icon: Building2, group: "GESTIÓN" },
   { label: "Operaciones", href: "/operaciones", icon: ClipboardList, group: "GESTIÓN", permission: "operaciones.ver" },
   { label: "Actividades", href: "/actividades", icon: ClipboardCheck, group: "GESTIÓN", permission: "actividades.ver" },
   { label: "Encargos", href: "/encargos", icon: BriefcaseBusiness, group: "GESTIÓN", permission: "encargos.ver" },
