@@ -6,5 +6,5 @@ export const metadata:Metadata={title:"Divisiones"};
 export default async function DivisionesPage(){
  const viewer=await requirePageViewer();
  const divisions=await listDivisions(viewer.employee?.id);
- return <DivisionsClient divisions={divisions as never} canManage={viewer.permissions.includes("configuracion.gestionar")} hasEmployee={!!viewer.employee}/>;
+ return <DivisionsClient divisions={divisions as never} canManage={viewer.permissions.includes("configuracion.gestionar")} employeeId={viewer.employee?.id??null} hasEmployee={!!viewer.employee}/>;
 }
