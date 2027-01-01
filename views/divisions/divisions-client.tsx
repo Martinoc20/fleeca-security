@@ -9,7 +9,7 @@ type Application={id:string;employee_name?:string;division_code:string;oppositio
 type Division={id:string;code:string;name:string;description:string;leader_name:string|null;leader_employee_id:string|null;member_count:number;is_member:boolean;open_opposition:{id:string;title:string;description:string;requirements:string;form_schema?:Question[]}|null};
 const icons:Record<string,typeof Shield>={PR:Users,TD:Shield,RRD:Zap,EPD:Award,IFA:GraduationCap};
 const statusLabel:Record<string,string>={pendiente:"En revisión",aceptada:"Aceptada",rechazada:"No aceptada"};
-const statusTone:Record<string,"yellow"|"green"|"red"|"gray">={pendiente:"yellow",aceptada:"green",rechazada:"red"};
+const statusTone:Record<string,"amber"|"green"|"rose"|"gray">={pendiente:"amber",aceptada:"green",rechazada:"rose"};
 export function DivisionsClient({divisions,applications,myApplications,canManage,employeeId,hasEmployee}:{divisions:Division[];applications:Application[];myApplications:Application[];canManage:boolean;employeeId:string|null;hasEmployee:boolean}){
  const [selected,setSelected]=useState<Division|null>(null);
  const [op,setOp]=useState({title:"",description:"",requirements:""});
