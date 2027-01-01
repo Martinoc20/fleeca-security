@@ -22,6 +22,7 @@ async function Shell({ children }: { children: ReactNode }) {
         name: viewer.name,
         username: viewer.username,
         rankName: viewer.employee?.rankName ?? null,
+        rankPosition: viewer.employee?.rankPosition ?? null,
         employeeId: viewer.employee?.id ?? null,
         photoFileId: viewer.employee?.photoFileId ?? null,
         isSuperAdmin: viewer.isSuperAdmin,
