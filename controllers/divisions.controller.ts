@@ -38,6 +38,9 @@ export const apply=handler<{id:string}>(async(req,{id})=>{
  let answers:Record<string,string>={};
  try { answers=applicationSchema.parse({answers:JSON.parse(String(form.get("answers")??"{}"))}).answers; }
  catch { throw badRequest("Revisa las respuestas del formulario."); }
+ const schema=await Divisions.getOpenOppositionForm(id);
+ if(!schema) throw badRequest("La convocatoria está cerrada o no existe.");
+ for(const question of schema) if(question.required&&!String(answers[question.id]??"").trim()) throw badRequest(`Completa el campo: ${question.label}.`);
  const attachments=await checkAttachments(form.getAll("files").filter((f):f is File=>f instanceof File));
  if(attachments.some(f=>!["image/png","image/jpeg","image/gif","image/webp","application/pdf"].includes(f.mimeType))) throw badRequest("Solo puedes adjuntar imágenes o PDF.");
  const result=await transaction(async tx=>{
