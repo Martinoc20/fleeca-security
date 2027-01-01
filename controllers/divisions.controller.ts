@@ -44,8 +44,11 @@ export const apply=handler<{id:string}>(async(req,{id})=>{
  const attachments=await checkAttachments(form.getAll("files").filter((f):f is File=>f instanceof File));
  if(attachments.some(f=>!["image/png","image/jpeg","image/gif","image/webp","application/pdf"].includes(f.mimeType))) throw badRequest("Solo puedes adjuntar imágenes o PDF.");
  const result=await transaction(async tx=>{
+  const created=await Divisions.applyToOpposition({oppositionId:id,employeeId:viewer.employee!.id,answers},tx);
+  if(!created) return undefined;
   const stored=await storeFiles(attachments,"adjunto",viewer.userId,tx);
-  return Divisions.applyToOpposition({oppositionId:id,employeeId:viewer.employee!.id,answers,fileIds:stored.map(f=>f.id)},tx);
+  await Divisions.attachFilesToApplication(created.id,stored.map(f=>f.id),tx);
+  return created;
  });
  if(!result) throw badRequest("La convocatoria está cerrada o ya enviaste una solicitud.");
  await logAudit(viewer,{action:"division.application.create",entityType:"division_application",entityId:result.id,summary:"Envió una solicitud para ingresar a una división",metadata:{attachments:attachments.length}},req);
