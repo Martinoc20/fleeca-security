@@ -131,3 +131,30 @@
     @apply font-sans;
   }
 }
+
+
+/* Fleeca Lab motion system */
+@keyframes fleeca-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fleeca-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fleeca-drawer-in {
+  from { opacity: .7; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.fleeca-page-enter { animation: fleeca-fade-up .24s ease-out both; }
+.fleeca-overlay-enter { animation: fleeca-fade-in .18s ease-out both; }
+.fleeca-drawer-enter { animation: fleeca-drawer-in .22s cubic-bezier(.2,.8,.2,1) both; }
+.fleeca-dialog-enter { animation: fleeca-fade-up .2s ease-out both; }
+.fleeca-card-enter { animation: fleeca-fade-up .28s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .fleeca-page-enter, .fleeca-overlay-enter, .fleeca-drawer-enter,
+  .fleeca-dialog-enter, .fleeca-card-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+}
