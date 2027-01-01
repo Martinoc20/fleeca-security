@@ -109,13 +109,13 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
   return (
     <div className="min-h-screen bg-[#f6f9f7] text-[#202923] dark:bg-[#101a14] dark:text-[#e8f1eb]">
       {mobileOpen && (
-        <div className="fixed inset-0 z-40">
+        <div className="fixed inset-0 z-40 fleeca-overlay-enter">
           <button
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/25 backdrop-blur-md transition-opacity"
             aria-label="Cerrar menú"
           />
-          <aside className="absolute inset-y-0 left-0 z-50 flex w-[min(86vw,285px)] flex-col overflow-y-auto border-r border-[#e7eee9] bg-white p-5 shadow-2xl dark:border-[#29382e] dark:bg-[#17231b] lg:w-[258px] lg:p-0">
+          <aside className="absolute inset-y-0 left-0 z-50 flex w-[min(86vw,285px)] flex-col overflow-y-auto border-r border-[#e7eee9] bg-white p-5 shadow-2xl fleeca-drawer-enter dark:border-[#29382e] dark:bg-[#17231b] lg:w-[258px] lg:p-0">
             <div className="flex h-[62px] items-center justify-between border-b border-[#edf0ee] pb-4 dark:border-[#29382e] lg:h-[82px] lg:px-6">
               <Link href="/" onClick={() => setMobileOpen(false)}><Brand /></Link>
               <button onClick={() => setMobileOpen(false)} aria-label="Cerrar menú" className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#29382e]">
@@ -191,7 +191,7 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
             <UserMenu />
           </div>
         </header>
-        <div className="mx-auto max-w-[1550px] space-y-6 p-4 md:p-8">
+        <div key={pathname} className="mx-auto max-w-[1550px] space-y-6 p-4 md:p-8 fleeca-page-enter">
           {children}
           <footer className="flex flex-wrap justify-between gap-2 border-t border-[#e7eee9] pt-5 text-[10px] text-gray-400 dark:border-[#29382e]">
             <span>Fleeca Security · Plataforma institucional</span>
