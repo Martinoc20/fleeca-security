@@ -1,10 +1,10 @@
 -- Reparación de esquema para Fleeca Lab (Neon).
 -- Rama: feature/fleeca-2.1.0
 -- Ejecutar UNA SOLA VEZ en la base fleeca de Fleeca Lab, desde Neon SQL Editor.
--- Incluye migraciones 0003-0010 en orden. Son idempotentes o usan IF NOT EXISTS/ON CONFLICT.
--- 0005 conserva roadmap_proposals e índices ya existentes.
--- 0006 conserva instructor_types ya existente.
--- La migración 0003 habilita RLS; el usuario de conexión neondb_owner tiene BYPASSRLS.
+-- Incluye migraciones 0003-0010 en orden, conservando los objetos existentes.
+-- 0005 usa IF NOT EXISTS y conserva roadmap_proposals e índices existentes.
+-- 0006 usa ADD COLUMN IF NOT EXISTS y conserva instructor_types existente.
+-- 0003 habilita RLS; el rol de conexión comprobado neondb_owner tiene BYPASSRLS.
 -- No ejecutar en producción.
 
 BEGIN;
@@ -309,18 +309,18 @@ VALUES ('fleeca-lab-system','Fleeca Lab','fleeca-lab@internal.invalid',true,'fle
 ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,account_status='aprobada',is_super_admin=true,updated_at=now();
 
 -- Sincronizar el historial de Drizzle con las migraciones ejecutadas.
--- Los hashes se calculan sobre el contenido original exacto de cada archivo.
+-- Hash SHA-256 del contenido original exacto de cada archivo.
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
 SELECT v.hash, v.created_at
 FROM (VALUES
-  ('97ee4c66fda12b6ab4a7f3b7ed982e88d7567cf42c554a77e50e4b4a91c7f821', 1797919503673::bigint),
-  ('283da002091a79b9f0b415cb3d0d23f6f603b16db990d9c10a8909f368b1110b', 1798437300000::bigint),
-  ('53341995905fd11b926c0582e2f660a091c56f43a1495a3b66090775dea4d038', 1798450800000::bigint),
-  ('179a82ed0c60322a5bce948461f0a328819623f5cb81a645126483c3f96929bd', 1798498584424::bigint),
-  ('dd423284d09875365288eee5b38b88485d9947cee740519d96885b7462608d5e', 1798500000000::bigint),
-  ('086e4bdc617d7581935e78a628802468d01f01be4be2b67e4be37bc5d445af56', 1798503600000::bigint),
-  ('64c323e72d5a1c725bee5301b0a1e271cc63c2253cf91ebf90c8422c3b4bf2e6', 1798803600000::bigint),
-  ('b9d295da5f45eef29a161f35eacfc8546fc7b725a645e76e611397798d2b5a42', 1798807200000::bigint)
+  ('832c5ffc8dc169295d5e5505aa0075ac9c16969830073e72caadf1b508a1a657', 1797919503673::bigint),
+  ('a2ead58eb11c74b253a3182036d751e3c4c494f7cc1d8c874a0282ddecd121ed', 1798437300000::bigint),
+  ('231fcb3d0ad9c30a8a46696f2ce1330ee5df5208de5eca864300a54bc98fb090', 1798450800000::bigint),
+  ('285aa68b2989fb4da71cdb4cb958b897454675b7251bde8041a7f3361861e132', 1798498584424::bigint),
+  ('00b6f962ce0caec7aec1221e511fd67a7125e603d8f6f2ac257ec9f5b927781f', 1798500000000::bigint),
+  ('7a75999fe12df9a25773c455a5d66e5d520eef156327f15e088868dafcedb9db', 1798503600000::bigint),
+  ('56b129bd9155a8178d8517be814d5c6268e47330311df0e5dbb061da48d08855', 1798803600000::bigint),
+  ('fe7e138c253dc23d3515a3288a32ffa9dcf95e639f11257adaaf0d42935377b1', 1798807200000::bigint)
 ) AS v(hash, created_at)
 WHERE NOT EXISTS (
   SELECT 1 FROM drizzle.__drizzle_migrations m
