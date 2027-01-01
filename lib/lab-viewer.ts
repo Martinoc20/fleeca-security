@@ -12,6 +12,6 @@ export function getLabViewer(): Viewer {
     accountStatus: "aprobada",
     isSuperAdmin: true,
     employee: null,
-    permissions: [...ALL_PERMISSIONS],
+    permissions: ALL_PERMISSIONS.filter((permission) => permission !== "cuentas.gestionar"),
   };
 }
