@@ -9,11 +9,14 @@ const applicationSchema=z.object({answers:z.record(z.string(),z.string().max(200
 const reviewSchema=z.object({status:z.enum(["aceptada","rechazada"]),note:z.string().trim().max(1000).nullable()});
 export const list=handler(async req=>{
  const viewer=await requireViewer(req);
- return {divisions:await Divisions.listDivisions(viewer.employee?.id),applications:viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():[]};
+ return {divisions:await Divisions.listDivisions(viewer.employee?.id),applications:viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Divisions.listApplicationsForLeader(viewer.employee.id):[]};
 });
 export const createOpposition=handler(async req=>{
- const viewer=await requirePermission(req,"configuracion.gestionar");
+ const viewer=await requireViewer(req);
  const body=await parseJson(req,oppositionSchema);
+ const isAdmin=viewer.permissions.includes("configuracion.gestionar");
+ const isLeader=!!viewer.employee && await Divisions.isDivisionLeader(body.divisionId,viewer.employee.id);
+ if(!isAdmin&&!isLeader) throw badRequest("Solo la Cúpula o el líder de esta división pueden abrir oposiciones.");
  const row=await Divisions.createOpposition({...body,createdById:viewer.userId});
  await logAudit(viewer,{action:"division.opposition.create",entityType:"division_opposition",entityId:row.id,summary:"Abrió una convocatoria de división"},req);
  return {id:row.id};
@@ -30,8 +33,10 @@ export const apply=handler<{id:string}>(async(req,{id})=>{
 });
 export const review=handler<{id:string}>(async(req,{id})=>{
  zUuid.parse(id);
- const viewer=await requirePermission(req,"configuracion.gestionar");
+ const viewer=await requireViewer(req);
  const body=await parseJson(req,reviewSchema);
+ const applications=viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Divisions.listApplicationsForLeader(viewer.employee.id):[];
+ if(!applications.some((a:any)=>a.id===id)) throw badRequest("No tienes permisos para revisar esta solicitud.");
  const ok=await Divisions.reviewApplication({id,status:body.status,reviewerId:viewer.userId,note:body.note});
  if(!ok) throw badRequest("La solicitud ya fue revisada o no existe.");
  await logAudit(viewer,{action:"division.application.review",entityType:"division_application",entityId:id,summary:`Revisó una solicitud de división: ${body.status}`},req);
