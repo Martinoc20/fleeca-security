@@ -18,6 +18,10 @@ export async function createOpposition(v:{divisionId:string;title:string;descrip
   const r=await db.execute(sql`INSERT INTO division_oppositions(division_id,title,description,requirements,form_schema,created_by_id) VALUES(${v.divisionId},${v.title},${v.description},${v.requirements},${JSON.stringify(v.formSchema??[])}::jsonb,${v.createdById}) RETURNING id`);
   return r.rows[0] as {id:string};
 }
+export async function getOpenOppositionForm(oppositionId:string) {
+ const r=await db.execute(sql`SELECT form_schema FROM division_oppositions WHERE id=${oppositionId} AND status='abierta' AND (closes_at IS NULL OR closes_at>now()) LIMIT 1`);
+ return (r.rows[0] as {form_schema:{id:string;label:string;required:boolean}[]}|undefined)?.form_schema??null;
+}
 export async function applyToOpposition(v:{oppositionId:string;employeeId:string;answers:Record<string,string>;fileIds?:string[]}, existingTx?: import("@/models/db").Tx) {
   const run=async (tx:import("@/models/db").Tx)=>{
     const r=await tx.execute(sql`INSERT INTO division_applications(opposition_id,employee_id,answers)
