@@ -26,6 +26,5 @@ export const NAV: NavItem[] = [
   { label: "Configuración", href: "/configuracion", icon: Settings, group: "SISTEMA", permission: "configuracion.gestionar" },
 ];
 export const EXTRA_TITLES: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/notificaciones", label: "Notificaciones", icon: Bell },
-  { href: "/perfil", label: "Mi cuenta", icon: UserRound },
+
 ];
