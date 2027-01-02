@@ -2,6 +2,8 @@ import "server-only";
 import { IMAGE_MIME } from "@/lib/constants";
 import { forbidden, handler, notFound, requireViewer, zUuid } from "@/controllers/base/http";
 import { attachmentOwnerUserId, getFile } from "@/models/file.model";
+import { canAccessDivisionManual, getDivisionApplicationReviewerUserId } from "@/models/divisions.model";
+import { canAccessAcademyMaterial } from "@/models/academy.model";
 
 type P = { id: string };
 
@@ -13,7 +15,7 @@ export const download = handler<P>(async (req, { id }) => {
   if (!file) throw notFound("Archivo no encontrado.");
   if (file.purpose === "adjunto") {
     const allowed =
-      viewer.permissions.includes("solicitudes.revisar") || (await attachmentOwnerUserId(id)) === viewer.userId || file.uploadedById === viewer.userId;
+      viewer.permissions.includes("solicitudes.revisar") || viewer.permissions.includes("configuracion.gestionar") || (await attachmentOwnerUserId(id)) === viewer.userId || (await getDivisionApplicationReviewerUserId(id)) === viewer.userId || (await canAccessAcademyMaterial(id)) || (!!viewer.employee && await canAccessDivisionManual(id,viewer.employee.id)) || file.uploadedById === viewer.userId;
     if (!allowed) throw forbidden();
   }
   const isImage = (IMAGE_MIME as readonly string[]).includes(file.mimeType);

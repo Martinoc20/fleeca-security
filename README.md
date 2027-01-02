@@ -66,12 +66,19 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 - `drizzle/0001_datos_base.sql`: rangos, permisos por defecto y filas de configuración (idempotente, `ON CONFLICT DO NOTHING`).
 - `drizzle/0002_adaptar_base_existente.sql`: si existe `employees_legacy`, importa las fichas aprobadas (rango por nombre; si no coincide, «En Prácticas»), vincula las cuentas con el mismo usuario y las deja aprobadas. Deja constancia en la auditoría. En una base vacía no hace nada.
 - `drizzle/0003_seguridad_supabase.sql`: activa RLS sin políticas en todas las tablas y retira los permisos de los roles públicos de Supabase (`anon`, `authenticated`), así nada queda expuesto por la API REST de Supabase. La app se conecta como `postgres` desde el servidor y no se ve afectada. En Neon no cambia nada visible.
+- `drizzle/0004_actividades_encargos.sql` a `0008_fleeca_academy_completa.sql`: módulos de actividades, encargos, propuestas, Roadmap y Fleeca Academy.
+- `drizzle/0009_divisiones.sql`: cinco divisiones, membresías, rangos base y convocatorias.
+- `drizzle/0010_fleeca_lab_system_user.sql` a `0012_fleeca_lab_test_profiles.sql`: sistema técnico de Lab, adjuntos de postulaciones y perfiles de prueba.
+- `drizzle/0013_division_workspaces.sql`: rangos y permisos independientes, manuales versionados, anuncios y registros de cada división.
+- `drizzle/0014_ifa_rank_hierarchy.sql`: jerarquía IFA FJT → FT → SFT → MFT y permisos de administración académica para SFT/MFT.
+- `drizzle/0015_departments_calendar.sql`: departamentos internos configurables, integrantes y calendario institucional.
+- `drizzle/0016_academy_materials.sql`: biblioteca de documentos y recursos educativos de Fleeca Academy.
 
 Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
 
 ### Sin instalar nada: script SQL único
 
-`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Supabase (o Neon), pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`.
+`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Supabase (o Neon), pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`. La tabla `drizzle/meta/_journal.json` registra todas las migraciones para que el script SQL y `npm run db:migrate` permanezcan sincronizados.
 
 ### Si ya tenías una base de datos anterior
 
