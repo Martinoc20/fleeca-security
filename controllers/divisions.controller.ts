@@ -12,7 +12,8 @@ const applicationSchema=z.object({answers:z.record(z.string(),z.string().max(200
 const reviewSchema=z.object({status:z.enum(["aceptada","rechazada"]),note:z.string().trim().max(1000).nullable()});
 export const list=handler(async req=>{
  const viewer=await requireViewer(req);
- return {divisions:await Divisions.listDivisions(viewer.employee?.id),applications:viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Divisions.listApplicationsForLeader(viewer.employee.id):[]};
+ const applications=viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Promise.all([Divisions.listApplicationsForLeader(viewer.employee.id),Divisions.listApplicationsForReviewer(viewer.employee.id)]).then(groups=>Array.from(new Map(groups.flat().map((a:any)=>[a.id,a])).values())):[];
+ return {divisions:await Divisions.listDivisions(viewer.employee?.id),applications};
 });
 export const createOpposition=handler(async req=>{
  const viewer=await requireViewer(req);
@@ -58,7 +59,7 @@ export const review=handler<{id:string}>(async(req,{id})=>{
  zUuid.parse(id);
  const viewer=await requireViewer(req);
  const body=await parseJson(req,reviewSchema);
- const applications=viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Divisions.listApplicationsForLeader(viewer.employee.id):[];
+ const applications=viewer.permissions.includes("configuracion.gestionar")?await Divisions.listApplicationsForManagers():viewer.employee?await Promise.all([Divisions.listApplicationsForLeader(viewer.employee.id),Divisions.listApplicationsForReviewer(viewer.employee.id)]).then(groups=>groups.flat()):[];
  if(!applications.some((a:any)=>a.id===id)) throw badRequest("No tienes permisos para revisar esta solicitud.");
  const ok=await Divisions.reviewApplication({id,status:body.status,reviewerId:viewer.userId,note:body.note});
  if(!ok) throw badRequest("La solicitud ya fue revisada o no existe.");
