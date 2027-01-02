@@ -90,7 +90,7 @@ export async function listApplicationsForLeader(employeeId:string) {
 
 
 export async function getDivisionWorkspace(divisionId:string) {
-  const [division,members,ranks,manuals,announcements,records] = await Promise.all([
+  const [division,members,ranks,manuals,announcements,records,history] = await Promise.all([
     db.execute(sql`SELECT d.*,e.full_name AS leader_name FROM divisions d LEFT JOIN employees e ON e.id=d.leader_employee_id WHERE d.id=${divisionId} AND d.active=true LIMIT 1`),
     db.execute(sql`SELECT m.id,m.status,m.joined_at,e.id AS employee_id,e.full_name,e.discord_username,e.status AS employee_status,dr.id AS rank_id,dr.name AS rank_name,dr.position AS rank_position
       FROM division_memberships m JOIN employees e ON e.id=m.employee_id LEFT JOIN division_ranks dr ON dr.id=m.rank_id
@@ -100,8 +100,9 @@ export async function getDivisionWorkspace(divisionId:string) {
       FROM division_manuals dm JOIN files f ON f.id=dm.file_id WHERE dm.division_id=${divisionId} ORDER BY dm.created_at DESC`),
     db.execute(sql`SELECT a.id,a.title,a.body,a.pinned,a.created_at,u.name AS author_name FROM division_announcements a LEFT JOIN "user" u ON u.id=a.created_by_id WHERE a.division_id=${divisionId} ORDER BY a.pinned DESC,a.created_at DESC LIMIT 50`),
     db.execute(sql`SELECT id,record_type,title,description,status,payload,created_at FROM division_records WHERE division_id=${divisionId} ORDER BY created_at DESC LIMIT 100`),
+    db.execute(sql`SELECT id,actor_name,action,summary,metadata,created_at FROM audit_logs WHERE metadata->>'divisionId'=${divisionId} ORDER BY created_at DESC LIMIT 100`),
   ]);
-  return {division:division.rows[0]??null,members:members.rows,ranks:ranks.rows,manuals:manuals.rows,announcements:announcements.rows,records:records.rows};
+  return {division:division.rows[0]??null,members:members.rows,ranks:ranks.rows,manuals:manuals.rows,announcements:announcements.rows,records:records.rows,history:history.rows};
 }
 
 export async function getDivisionMembership(divisionId:string,employeeId:string) {
