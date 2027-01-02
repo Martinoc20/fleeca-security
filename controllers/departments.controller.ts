@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { badRequest,handler,parseJson,requirePermission,requireViewer,zUuid } from "@/controllers/base/http";
+import { badRequest,handler,parseJson,requirePermission,zUuid } from "@/controllers/base/http";
 import { logAudit } from "@/models/audit.model";
 import * as Departments from "@/models/departments.model";
 
