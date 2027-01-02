@@ -96,7 +96,7 @@ export async function getDivisionWorkspace(divisionId:string) {
       FROM division_memberships m JOIN employees e ON e.id=m.employee_id LEFT JOIN division_ranks dr ON dr.id=m.rank_id
       WHERE m.division_id=${divisionId} ORDER BY dr.position NULLS LAST,e.full_name`),
     db.execute(sql`SELECT id,name,position,permissions FROM division_ranks WHERE division_id=${divisionId} ORDER BY position`),
-    db.execute(sql`SELECT dm.id,dm.title,dm.version,dm.is_current,dm.created_at,f.name AS file_name,f.mime_type
+    db.execute(sql`SELECT dm.id,dm.file_id,dm.title,dm.version,dm.is_current,dm.created_at,f.name AS file_name,f.mime_type
       FROM division_manuals dm JOIN files f ON f.id=dm.file_id WHERE dm.division_id=${divisionId} ORDER BY dm.created_at DESC`),
     db.execute(sql`SELECT a.id,a.title,a.body,a.pinned,a.created_at,u.name AS author_name FROM division_announcements a LEFT JOIN "user" u ON u.id=a.created_by_id WHERE a.division_id=${divisionId} ORDER BY a.pinned DESC,a.created_at DESC LIMIT 50`),
     db.execute(sql`SELECT id,record_type,title,description,status,payload,created_at FROM division_records WHERE division_id=${divisionId} ORDER BY created_at DESC LIMIT 100`),
