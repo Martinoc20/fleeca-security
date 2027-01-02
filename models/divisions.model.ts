@@ -68,7 +68,7 @@ export async function reviewApplication(v:{id:string;status:"aceptada"|"rechazad
       SELECT o.division_id,reviewed.employee_id,
         (SELECT dr.id FROM division_ranks dr WHERE dr.division_id=o.division_id ORDER BY dr.position DESC LIMIT 1)
       FROM reviewed JOIN division_oppositions o ON o.id=reviewed.opposition_id
-      ON CONFLICT(division_id,employee_id) DO UPDATE SET status='activo'
+      ON CONFLICT(division_id,employee_id) DO UPDATE SET status='activo',rank_id=COALESCE(division_memberships.rank_id,EXCLUDED.rank_id)
       RETURNING id
     ) SELECT id FROM joined`);
     return r.rows.length>0;
