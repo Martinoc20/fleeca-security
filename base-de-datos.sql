@@ -1212,15 +1212,6 @@ INSERT INTO divisions(code,name,description) VALUES
 ON CONFLICT(code) DO NOTHING;
 
 -- ---------------------------------------------------------------------
--- 0010_fleeca_lab_system_user
--- ---------------------------------------------------------------------
--- Identidad técnica usada por Fleeca Lab tras retirar las cuentas individuales.
--- No permite iniciar sesión: solo satisface las relaciones internas de auditoría y autoría.
-INSERT INTO "user" (id,name,email,email_verified,username,display_username,account_status,is_super_admin,created_at,updated_at)
-VALUES ('fleeca-lab-system','Fleeca Lab','fleeca-lab@internal.invalid',true,'fleeca-lab','Fleeca Lab','aprobada',true,now(),now())
-ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,account_status='aprobada',is_super_admin=true,updated_at=now();
-
--- ---------------------------------------------------------------------
 -- 0011_division_application_files
 -- ---------------------------------------------------------------------
 -- Adjuntos privados asociados a solicitudes de ingreso a divisiones.
@@ -1230,30 +1221,6 @@ CREATE TABLE IF NOT EXISTS division_application_files (
   PRIMARY KEY (application_id, file_id)
 );
 CREATE INDEX IF NOT EXISTS division_application_files_file_idx ON division_application_files(file_id);
-
--- ---------------------------------------------------------------------
--- 0012_fleeca_lab_test_profiles
--- ---------------------------------------------------------------------
--- Perfiles de prueba de Fleeca Lab: una ficha por cada rango.
--- No vincular a cuentas reales ni utilizar en producción.
-INSERT INTO employees (full_name, discord_username, rank_id, status, joined_at, created_by_id, created_at, updated_at)
-SELECT seed.full_name, seed.discord_username, ranks.id, 'activo', CURRENT_DATE, NULL, now(), now()
-FROM (VALUES
-  ('LAB · Cúpula', 'lab-test-rank-1', 'Cúpula'),
-  ('LAB · CEO', 'lab-test-rank-2', 'CEO'),
-  ('LAB · Director', 'lab-test-rank-3', 'Director'),
-  ('LAB · Sub Director', 'lab-test-rank-4', 'Sub Director'),
-  ('LAB · Coordinador', 'lab-test-rank-5', 'Coordinador'),
-  ('LAB · Supervisor', 'lab-test-rank-6', 'Supervisor'),
-  ('LAB · RRHH', 'lab-test-rank-7', 'RRHH'),
-  ('LAB · Oficial III', 'lab-test-rank-8', 'Oficial III'),
-  ('LAB · Oficial II', 'lab-test-rank-9', 'Oficial II'),
-  ('LAB · Oficial I', 'lab-test-rank-10', 'Oficial I'),
-  ('LAB · En Prácticas', 'lab-test-rank-11', 'En Prácticas')
-) AS seed(full_name, discord_username, rank_name)
-JOIN ranks ON ranks.name = seed.rank_name
-ON CONFLICT (discord_username) DO UPDATE
-SET full_name = EXCLUDED.full_name, rank_id = EXCLUDED.rank_id, updated_at = now();
 
 -- ---------------------------------------------------------------------
 -- 0013_division_workspaces
@@ -1452,9 +1419,7 @@ INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '285aa68b2989
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '00b6f962ce0caec7aec1221e511fd67a7125e603d8f6f2ac257ec9f5b927781f', 1798500000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798500000000); -- 0007_roadmap_versiones_editables
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '7a75999fe12df9a25773c455a5d66e5d520eef156327f15e088868dafcedb9db', 1798503600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798503600000); -- 0008_fleeca_academy_completa
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '56b129bd9155a8178d8517be814d5c6268e47330311df0e5dbb061da48d08855', 1798803600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798803600000); -- 0009_divisiones
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'fe7e138c253dc23d3515a3288a32ffa9dcf95e639f11257adaaf0d42935377b1', 1798807200000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798807200000); -- 0010_fleeca_lab_system_user
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '653f11e15921bfc3652fe88fd6c7ed0ac9005c02634ccc6f77723dec3ec3e656', 1798810800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798810800000); -- 0011_division_application_files
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '558077d826a3132c6d7ea40bd19717c592a38e34b983238751aa0c8e6d6a6efd', 1798814400000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798814400000); -- 0012_fleeca_lab_test_profiles
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '879f6dc662f8fc60f083aa358e8a7451755e5e7d2d1938103674a1ce5be29384', 1798818000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798818000000); -- 0013_division_workspaces
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '9f4577ed6069263b5ef67e62c8ae2924d5e121dacb45b341fff08c57271bdbbc', 1798821600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798821600000); -- 0014_ifa_rank_hierarchy
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '82099cc486bcd5893091d386f1c840d4b03707c1191b46aa49acb7b8072dbd7b', 1798825200000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798825200000); -- 0015_departments_calendar
