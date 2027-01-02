@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/models/db";
 
 export async function listAcademyData(employeeId?: string) {
-  const [courses, sessions, enrollments, certifications] = await Promise.all([
+  const [courses, sessions, enrollments, certifications, materials] = await Promise.all([
     db.execute(sql`SELECT c.*, (SELECT count(*)::int FROM academy_sessions s WHERE s.course_id=c.id AND s.status <> 'cancelada') AS session_count FROM academy_courses c ORDER BY c.active DESC, c.title`),
     db.execute(sql`SELECT s.*, c.code AS course_code, c.title AS course_title, e.full_name AS instructor_name, (SELECT count(*)::int FROM academy_enrollments en WHERE en.session_id=s.id AND en.status='aprobada') AS enrolled_count FROM academy_sessions s JOIN academy_courses c ON c.id=s.course_id LEFT JOIN employees e ON e.id=s.instructor_id WHERE s.status <> 'cancelada' ORDER BY s.starts_at`),
     employeeId
@@ -12,8 +12,9 @@ export async function listAcademyData(employeeId?: string) {
     employeeId
       ? db.execute(sql`SELECT cert.*, c.title AS course_title, c.code AS course_code, s.starts_at FROM academy_certifications cert JOIN academy_enrollments en ON en.id=cert.enrollment_id JOIN academy_sessions s ON s.id=en.session_id JOIN academy_courses c ON c.id=s.course_id WHERE en.employee_id=${employeeId} ORDER BY cert.issued_at DESC`)
       : db.execute(sql`SELECT cert.*, c.title AS course_title, c.code AS course_code, s.starts_at, e.full_name AS employee_name FROM academy_certifications cert JOIN academy_enrollments en ON en.id=cert.enrollment_id JOIN academy_sessions s ON s.id=en.session_id JOIN academy_courses c ON c.id=s.course_id JOIN employees e ON e.id=en.employee_id ORDER BY cert.issued_at DESC`),
+    db.execute(sql`SELECT m.*,f.name AS file_name,f.mime_type,c.title AS course_title FROM academy_materials m JOIN files f ON f.id=m.file_id LEFT JOIN academy_courses c ON c.id=m.course_id ORDER BY m.created_at DESC`),
   ]);
-  return { courses: courses.rows, sessions: sessions.rows, enrollments: enrollments.rows, certifications: certifications.rows };
+  return { courses: courses.rows, sessions: sessions.rows, enrollments: enrollments.rows, certifications: certifications.rows, materials: materials.rows };
 }
 
 export async function createCourse(v: {code:string;title:string;category:string;level:string;description:string;instructorType:string|null;createdById:string}) {
@@ -55,4 +56,15 @@ export async function evaluate(id:string,actorId:string,score:number,passed:bool
     await db.execute(sql`UPDATE academy_certifications SET status='revocada' WHERE enrollment_id=${id}`);
   }
   return true;
+}
+
+
+export async function createMaterial(v:{title:string;description:string;fileId:string;courseId:string|null;createdById:string}) {
+ const r=await db.execute(sql`INSERT INTO academy_materials(title,description,file_id,course_id,created_by_id)
+  VALUES(${v.title},${v.description},${v.fileId},${v.courseId},${v.createdById}) RETURNING id`);
+ return r.rows[0] as {id:string};
+}
+export async function canAccessAcademyMaterial(fileId:string) {
+ const r=await db.execute(sql`SELECT 1 FROM academy_materials WHERE file_id=${fileId} LIMIT 1`);
+ return r.rows.length>0;
 }
