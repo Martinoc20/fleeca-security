@@ -97,7 +97,8 @@ export const workspace=handler<{id:string}>(async(req,{id})=>{
  const viewer=await requireViewer(req);
  const {workspace,allowed}=await divisionAccess(viewer,id,"members.view");
  if(!allowed) throw badRequest("No tienes acceso a esta división.");
- return workspace;
+ const membership=viewer.employee?await Divisions.getDivisionMembership(id,viewer.employee.id):null;
+ return {...workspace,access:{isAdmin:viewer.permissions.includes("configuracion.gestionar"),isLeader:workspace.division?.leader_employee_id===viewer.employee?.id,permissions:Array.isArray(membership?.permissions)?membership.permissions:[]}};
 });
 
 export const changeMember=handler<{id:string}>(async(req,{id})=>{
