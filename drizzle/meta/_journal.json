@@ -78,6 +78,27 @@
       "when": 1798807200000,
       "tag": "0010_fleeca_lab_system_user",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798810800000,
+      "tag": "0011_division_application_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798814400000,
+      "tag": "0012_fleeca_lab_test_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798818000000,
+      "tag": "0013_division_workspaces",
+      "breakpoints": true
     }
   ]
 }
