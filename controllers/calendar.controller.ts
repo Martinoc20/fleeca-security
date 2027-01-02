@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { badRequest,handler,parseJson,requirePermission,requireViewer } from "@/controllers/base/http";
+import { badRequest,handler,parseJson,requirePermission } from "@/controllers/base/http";
 import { logAudit } from "@/models/audit.model";
 import * as Calendar from "@/models/calendar.model";
 
