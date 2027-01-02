@@ -1348,23 +1348,46 @@ ALTER TABLE division_manuals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE division_announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE division_records ENABLE ROW LEVEL SECURITY;
 
+-- ---------------------------------------------------------------------
+-- 0014_ifa_rank_hierarchy
+-- ---------------------------------------------------------------------
+-- 0014: normaliza la jerarquía IFA para bases que ejecutaron una versión previa de 0013.
+DO $$
+DECLARE ifa_id uuid;
+BEGIN
+  SELECT id INTO ifa_id FROM divisions WHERE code='IFA' LIMIT 1;
+  IF ifa_id IS NOT NULL THEN
+    UPDATE division_ranks SET position=position+100
+      WHERE division_id=ifa_id AND name IN ('FJT','FT','SFT','MFT');
+    UPDATE division_ranks SET position=CASE name
+      WHEN 'MFT' THEN 1 WHEN 'SFT' THEN 2 WHEN 'FT' THEN 3 WHEN 'FJT' THEN 4
+      ELSE position END
+      WHERE division_id=ifa_id AND name IN ('FJT','FT','SFT','MFT');
+    UPDATE division_ranks SET permissions=(
+      SELECT COALESCE(jsonb_agg(DISTINCT p.value),'[]'::jsonb)
+      FROM jsonb_array_elements_text(division_ranks.permissions || '["academy.manage"]'::jsonb) AS p(value)
+    ) WHERE division_id=ifa_id AND name IN ('SFT','MFT');
+  END IF;
+END $$;
+
 -- Registro de migraciones
 CREATE SCHEMA IF NOT EXISTS drizzle;
 CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id serial PRIMARY KEY, hash text NOT NULL, created_at bigint);
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '1020e80a9dba098e3f729581cd395bca05f25bda68956a1b7e8f706f5d58cf60', 1797916660750 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916660750); -- 0000_inicial
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '8448cae31164f525099a5f12d21677a6489e2de8c60a81d2b16aceb756fc2a6a', 1797916663062 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916663062); -- 0001_datos_base
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'a723641b8cc7aa82b432d1dbc56b38dc33e328532b0302dfc2452099505aba9c', 1797916665061 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916665061); -- 0002_adaptar_base_existente
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '832c5ffc8dc169295d5e5505aa0075ac9c16969830073e72caadf1b508a1a657', 1797919503673 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797919503673); -- 0003_seguridad_supabase
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'a2ead58eb11c74b253a3182036d751e3c4c494f7cc1d8c874a0282ddecd121ed', 1798437300000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798437300000); -- 0004_actividades_encargos
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '231fcb3d0ad9c30a8a46696f2ce1330ee5df5208de5eca864300a54bc98fb090', 1798450800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798450800000); -- 0005_roadmap_propuestas
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '285aa68b2989fb4da71cdb4cb958b897454675b7251bde8041a7f3361861e132', 1798498584424 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798498584424); -- 0006_academy_instructor_roles
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '00b6f962ce0caec7aec1221e511fd67a7125e603d8f6f2ac257ec9f5b927781f', 1798500000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798500000000); -- 0007_roadmap_versiones_editables
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '7a75999fe12df9a25773c455a5d66e5d520eef156327f15e088868dafcedb9db', 1798503600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798503600000); -- 0008_fleeca_academy_completa
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '56b129bd9155a8178d8517be814d5c6268e47330311df0e5dbb061da48d08855', 1798803600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798803600000); -- 0009_divisiones
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'fe7e138c253dc23d3515a3288a32ffa9dcf95e639f11257adaaf0d42935377b1', 1798807200000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798807200000); -- 0010_fleeca_lab_system_user
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '653f11e15921bfc3652fe88fd6c7ed0ac9005c02634ccc6f77723dec3ec3e656', 1798810800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798810800000); -- 0011_division_application_files
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '558077d826a3132c6d7ea40bd19717c592a38e34b983238751aa0c8e6d6a6efd', 1798814400000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798814400000); -- 0012_fleeca_lab_test_profiles
-INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '879f6dc662f8fc60f083aa358e8a7451755e5e7d2d1938103674a1ce5be29384', 1798818000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798818000000); -- 0013_division_workspaces
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '8a93842d6dd08b312909350320badeb1f1b86b95a4d4e1911a24cb524c20ef73', 1797916660750 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916660750); -- 0000_inicial
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '29f23b7b8a4350e5033be9d6c9df8bb2ad6b374b032b74cb578b049caa797ba7', 1797916663062 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916663062); -- 0001_datos_base
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'a7da77d21b7342d1c8b3a16a0b5e7694df391ab1eec66c6a636d258606f9bf66', 1797916665061 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797916665061); -- 0002_adaptar_base_existente
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '4339dea465e2a7f2a1c8bd9fef73b49788136eb87b85eff2f4ae7a4e050ea16f', 1797919503673 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1797919503673); -- 0003_seguridad_supabase
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'dc2a05b1e263d577070f3fc8fd6ac2938fd744c319fdd9b2a506edee308bbd3f', 1798437300000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798437300000); -- 0004_actividades_encargos
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '4a06ce909d1749e2371021823701826ca75e876581425c8a2c8d9a18489bdc49', 1798450800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798450800000); -- 0005_roadmap_propuestas
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '407ab9af3cb2bda35598d298feb2aa65457cce7ecacfbed3102776ccb01aa5ee', 1798498584424 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798498584424); -- 0006_academy_instructor_roles
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '23d1544a94ef8bf05425a468696bd7bf2cf7851ca5e032d418b99b89d2182723', 1798500000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798500000000); -- 0007_roadmap_versiones_editables
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'c20fec5687f4a7fea421f0d495d46d2ac9969e57d2db819d67a1a18cf9c9b3f3', 1798503600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798503600000); -- 0008_fleeca_academy_completa
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'c84a66d38f972f516166520f839aa2130d03066bddec0ac9d230b2912cc49ecc', 1798803600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798803600000); -- 0009_divisiones
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '01eb0affbc26aaf36f391525f9e34dc95c9cb4e4a84ffddb5ddb95648ad9878f', 1798807200000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798807200000); -- 0010_fleeca_lab_system_user
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'f4b1c795e91a665db8c5db5d74073cbd9ea6c0ef914ef86c9c30bbdd32384ccb', 1798810800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798810800000); -- 0011_division_application_files
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '7c1dd61aa021fd5441e367a997a15296d39409ed094a9f3f8c1dc6a5df081f2f', 1798814400000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798814400000); -- 0012_fleeca_lab_test_profiles
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '4054a2b5e7231e768606da3e779b7d7d420421e8c02ffbad0ab8d121bba4441e', 1798818000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798818000000); -- 0013_division_workspaces
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '66493c0527c0c32823f72d353860dcbcdc2fcffce9986f09162917bddb5c76df', 1798821600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798821600000); -- 0014_ifa_rank_hierarchy
 
 COMMIT;
 
