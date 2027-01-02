@@ -183,3 +183,13 @@ export async function setDivisionLeader(divisionId:string,employeeId:string|null
  const r=await db.execute(sql`UPDATE divisions SET leader_employee_id=${employeeId},updated_at=now() WHERE id=${divisionId} AND active=true RETURNING id`);
  return r.rows.length>0;
 }
+
+
+export async function listDivisionInstructorOptions(code:string) {
+ const r=await db.execute(sql`SELECT e.id,e.full_name,e.instructor_types,dr.name AS division_rank
+   FROM divisions d JOIN division_memberships m ON m.division_id=d.id
+   JOIN employees e ON e.id=m.employee_id LEFT JOIN division_ranks dr ON dr.id=m.rank_id
+   WHERE d.code=${code} AND d.active=true AND m.status='activo'
+   ORDER BY dr.position,e.full_name`);
+ return r.rows;
+}
