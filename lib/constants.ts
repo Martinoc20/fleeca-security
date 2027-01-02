@@ -29,6 +29,10 @@ export const PERMISSIONS = {
   "comunicados.gestionar": "Crear, editar, publicar y eliminar comunicados",
   "roadmap.gestionar": "Revisar propuestas y administrar el Roadmap",
   "academy.gestionar": "Administrar cursos, sesiones e instructores de Fleeca Academy",
+  "departments.view": "Consultar departamentos internos",
+  "departments.manage": "Administrar departamentos e integrantes",
+  "calendar.view": "Consultar calendario institucional",
+  "calendar.manage": "Crear y administrar eventos institucionales",
   "solicitudes.revisar": "Revisar solicitudes de ausencia y baja",
   "rrhh.gestionar": "Herramientas de RRHH y candidatos",
   "bot.gestionar": "Configurar Fleeca Bot",
@@ -53,13 +57,14 @@ export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] =
   { label: "Comunicación y RRHH", permissions: ["comunicados.gestionar", "solicitudes.revisar", "rrhh.gestionar"] },
   { label: "Roadmap", permissions: ["roadmap.gestionar"] },
   { label: "Fleeca Academy", permissions: ["academy.gestionar"] },
+  { label: "Departamentos y calendario", permissions: ["departments.view", "departments.manage", "calendar.view", "calendar.manage"] },
   { label: "Sistema", permissions: ["bot.gestionar", "auditoria.ver", "configuracion.gestionar"] },
 ];
 
-const BASE: Permission[] = ["personal.ver", "operaciones.ver", "actividades.ver", "encargos.ver", "vehiculos.ver"];
+const BASE: Permission[] = ["personal.ver", "operaciones.ver", "actividades.ver", "encargos.ver", "vehiculos.ver", "departments.view", "calendar.view"];
 const MANDO_MEDIO: Permission[] = [
   ...BASE, "personal.crear", "personal.editar", "personal.estados",
-  "operaciones.gestionar", "actividades.gestionar", "encargos.gestionar", "vehiculos.gestionar", "finanzas.ver",
+  "operaciones.gestionar", "actividades.gestionar", "encargos.gestionar", "vehiculos.gestionar", "finanzas.ver", "departments.manage", "calendar.manage",
   "disciplina.ver", "disciplina.gestionar", "comunicados.gestionar", "solicitudes.revisar", "rrhh.gestionar",
 ];
 
