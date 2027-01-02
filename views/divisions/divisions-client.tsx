@@ -12,6 +12,9 @@ const statusLabel:Record<string,string>={pendiente:"En revisión",aceptada:"Acep
 const statusTone:Record<string,"amber"|"green"|"rose"|"gray">={pendiente:"amber",aceptada:"green",rechazada:"rose"};
 export function DivisionsClient({divisions,applications,myApplications,canManage,employeeId,hasEmployee}:{divisions:Division[];applications:Application[];myApplications:Application[];canManage:boolean;employeeId:string|null;hasEmployee:boolean}){
  const [selected,setSelected]=useState<Division|null>(null);
+ const [activeDivisionId,setActiveDivisionId]=useState<string|null>(null);
+ const activeDivision=divisions.find(d=>d.id===activeDivisionId)??null;
+ const visibleDivisions=activeDivision?[activeDivision]:divisions;
  const [op,setOp]=useState({title:"",description:"",requirements:""});
  const [questions,setQuestions]=useState<Question[]>([]);
  const [questionLabel,setQuestionLabel]=useState("");
@@ -26,7 +29,7 @@ export function DivisionsClient({divisions,applications,myApplications,canManage
  const create=()=>selected&&run(()=>api("/api/divisiones",{method:"POST",body:{divisionId:selected.id,...op,formSchema:questions}}),"Convocatoria creada.").then(v=>v&&refresh());
  const apply=(id:string)=>run(()=>{const form=new FormData();form.append("answers",JSON.stringify(answers));files.forEach(file=>form.append("files",file));return api(`/api/divisiones/${id}/inscripcion`,{form});},"Postulación enviada.").then(v=>v&&refresh());
  return <div className="space-y-6">
-  <PageHeader title="Divisiones" description="Explora las divisiones, revisa sus convocatorias y consulta el estado de tus postulaciones."/>
+  <PageHeader title={activeDivision?activeDivision.name:"Divisiones"} description={activeDivision?`Estás viendo la división ${activeDivision.code}. Aquí se concentran sus convocatorias y solicitudes.`:"Explora las divisiones, revisa sus convocatorias y consulta el estado de tus postulaciones."} action={activeDivision?<Button size="sm" variant="ghost" onClick={()=>setActiveDivisionId(null)}>← Volver a divisiones</Button>:undefined}/>
   {hasEmployee&&<Panel className="space-y-3 p-5">
    <div className="flex items-center gap-2"><ClipboardCheck size={18} className="text-[#087c45]"/><h2 className="font-bold">Mis postulaciones</h2></div>
    {myApplications.length===0?<p className="text-sm text-gray-500">Todavía no has enviado postulaciones.</p>:<div className="divide-y dark:divide-[#29382e]">
@@ -37,9 +40,10 @@ export function DivisionsClient({divisions,applications,myApplications,canManage
    </div>}
   </Panel>}
   <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-   {divisions.map(d=>{const Icon=icons[d.code]??Building2;const questions=d.open_opposition?.form_schema??[];return <Panel key={d.id} className="fleeca-card-enter p-5">
+   {visibleDivisions.map(d=>{const Icon=icons[d.code]??Building2;const questions=d.open_opposition?.form_schema??[];return <Panel key={d.id} className="fleeca-card-enter p-5">
     <div className="flex items-start justify-between"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#eaf5ee] text-[#087c45]"><Icon size={23}/></div><Badge tone={d.open_opposition?"green":"gray"}>{d.open_opposition?"Oposición abierta":"Sin convocatoria"}</Badge></div>
-    <p className="mt-4 text-xs font-bold tracking-widest text-[#087c45]">{d.code}</p><h2 className="mt-1 text-lg font-bold">{d.name}</h2><p className="mt-2 min-h-12 text-sm leading-6 text-gray-500">{d.description}</p>
+    <p className="mt-4 text-xs font-bold tracking-widest text-[#087c45]">{d.code}</p><h2 className="mt-1 text-lg font-bold">{d.name}</h2>
+    {!activeDivision&&<Button className="mt-3" size="sm" variant="ghost" onClick={()=>setActiveDivisionId(d.id)}>Entrar a la división →</Button>}<p className="mt-2 min-h-12 text-sm leading-6 text-gray-500">{d.description}</p>
     <div className="mt-4 flex flex-wrap gap-3 border-t pt-4 text-xs text-gray-500"><span className="flex items-center gap-1"><Users size={14}/>{d.member_count} integrantes</span><span>Líder: {d.leader_name??"Sin asignar"}</span></div>
     {d.open_opposition&&<div className="mt-4 space-y-3 rounded-xl bg-[#f4f8f5] p-3 dark:bg-[#202e24]">
      <div><b className="text-sm">{d.open_opposition.title}</b><p className="mt-1 text-xs text-gray-500">{d.open_opposition.description}</p><p className="mt-2 text-xs"><b>Requisitos:</b> {d.open_opposition.requirements||"Consultar con el líder."}</p></div>
