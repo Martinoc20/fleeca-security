@@ -64,8 +64,10 @@ export async function reviewApplication(v:{id:string;status:"aceptada"|"rechazad
       UPDATE division_applications SET status='aceptada',review_note=${v.note},reviewed_by_id=${v.reviewerId},reviewed_at=now()
       WHERE id=${v.id} AND status='pendiente' RETURNING opposition_id,employee_id
     ), joined AS (
-      INSERT INTO division_memberships(division_id,employee_id)
-      SELECT o.division_id,reviewed.employee_id FROM reviewed JOIN division_oppositions o ON o.id=reviewed.opposition_id
+      INSERT INTO division_memberships(division_id,employee_id,rank_id)
+      SELECT o.division_id,reviewed.employee_id,
+        (SELECT dr.id FROM division_ranks dr WHERE dr.division_id=o.division_id ORDER BY dr.position DESC LIMIT 1)
+      FROM reviewed JOIN division_oppositions o ON o.id=reviewed.opposition_id
       ON CONFLICT(division_id,employee_id) DO UPDATE SET status='activo'
       RETURNING id
     ) SELECT id FROM joined`);
@@ -84,4 +86,64 @@ export async function listApplicationsForLeader(employeeId:string) {
  FROM division_applications a JOIN employees e ON e.id=a.employee_id JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
  WHERE d.leader_employee_id=${employeeId} ORDER BY a.created_at DESC`);
  return r.rows;
+}
+
+
+export async function getDivisionWorkspace(divisionId:string) {
+  const [division,members,ranks,manuals,announcements,records] = await Promise.all([
+    db.execute(sql`SELECT d.*,e.full_name AS leader_name FROM divisions d LEFT JOIN employees e ON e.id=d.leader_employee_id WHERE d.id=${divisionId} AND d.active=true LIMIT 1`),
+    db.execute(sql`SELECT m.id,m.status,m.joined_at,e.id AS employee_id,e.full_name,e.discord_username,e.status AS employee_status,dr.id AS rank_id,dr.name AS rank_name,dr.position AS rank_position
+      FROM division_memberships m JOIN employees e ON e.id=m.employee_id LEFT JOIN division_ranks dr ON dr.id=m.rank_id
+      WHERE m.division_id=${divisionId} ORDER BY dr.position NULLS LAST,e.full_name`),
+    db.execute(sql`SELECT id,name,position,permissions FROM division_ranks WHERE division_id=${divisionId} ORDER BY position`),
+    db.execute(sql`SELECT dm.id,dm.title,dm.version,dm.is_current,dm.created_at,f.name AS file_name,f.mime_type
+      FROM division_manuals dm JOIN files f ON f.id=dm.file_id WHERE dm.division_id=${divisionId} ORDER BY dm.created_at DESC`),
+    db.execute(sql`SELECT a.id,a.title,a.body,a.pinned,a.created_at,u.name AS author_name FROM division_announcements a LEFT JOIN "user" u ON u.id=a.created_by_id WHERE a.division_id=${divisionId} ORDER BY a.pinned DESC,a.created_at DESC LIMIT 50`),
+    db.execute(sql`SELECT id,record_type,title,description,status,payload,created_at FROM division_records WHERE division_id=${divisionId} ORDER BY created_at DESC LIMIT 100`),
+  ]);
+  return {division:division.rows[0]??null,members:members.rows,ranks:ranks.rows,manuals:manuals.rows,announcements:announcements.rows,records:records.rows};
+}
+
+export async function getDivisionMembership(divisionId:string,employeeId:string) {
+  const r=await db.execute(sql`SELECT m.id,m.status,dr.id AS rank_id,dr.name AS rank_name,dr.position AS rank_position,dr.permissions
+    FROM division_memberships m LEFT JOIN division_ranks dr ON dr.id=m.rank_id
+    WHERE m.division_id=${divisionId} AND m.employee_id=${employeeId} LIMIT 1`);
+  return r.rows[0] as {id:string;status:string;rank_id:string|null;rank_name:string|null;rank_position:number|null;permissions:string[]}|undefined;
+}
+
+export async function updateDivisionMember(divisionId:string,employeeId:string,values:{rankId?:string|null;status?:"activo"|"suspendido"|"retirado"}) {
+  if(values.rankId!==undefined) {
+    const r=await db.execute(sql`UPDATE division_memberships m SET rank_id=${values.rankId} FROM division_ranks dr
+      WHERE m.division_id=${divisionId} AND m.employee_id=${employeeId} AND dr.id=${values.rankId} AND dr.division_id=m.division_id RETURNING m.id`);
+    return r.rows.length>0;
+  }
+  if(values.status) {
+    const r=await db.execute(sql`UPDATE division_memberships SET status=${values.status} WHERE division_id=${divisionId} AND employee_id=${employeeId} RETURNING id`);
+    return r.rows.length>0;
+  }
+  return false;
+}
+
+export async function updateDivisionRankPermissions(divisionId:string,rankId:string,permissions:string[]) {
+  const r=await db.execute(sql`UPDATE division_ranks SET permissions=${JSON.stringify(permissions)}::jsonb WHERE id=${rankId} AND division_id=${divisionId} RETURNING id`);
+  return r.rows.length>0;
+}
+
+export async function createDivisionAnnouncement(v:{divisionId:string;title:string;body:string;pinned:boolean;createdById:string}) {
+  const r=await db.execute(sql`INSERT INTO division_announcements(division_id,title,body,pinned,created_by_id) VALUES(${v.divisionId},${v.title},${v.body},${v.pinned},${v.createdById}) RETURNING id`);
+  return r.rows[0] as {id:string};
+}
+
+export async function createDivisionRecord(v:{divisionId:string;recordType:string;title:string;description:string;status:string;payload:Record<string,unknown>;createdById:string}) {
+  const r=await db.execute(sql`INSERT INTO division_records(division_id,record_type,title,description,status,payload,created_by_id)
+    VALUES(${v.divisionId},${v.recordType},${v.title},${v.description},${v.status},${JSON.stringify(v.payload)}::jsonb,${v.createdById}) RETURNING id`);
+  return r.rows[0] as {id:string};
+}
+
+export async function setCurrentDivisionManual(v:{divisionId:string;fileId:string;title:string;version:string;uploadedById:string}) {
+  await transaction(async tx=>{
+    await tx.execute(sql`UPDATE division_manuals SET is_current=false WHERE division_id=${v.divisionId} AND is_current=true`);
+    await tx.execute(sql`INSERT INTO division_manuals(division_id,file_id,title,version,is_current,uploaded_by_id)
+      VALUES(${v.divisionId},${v.fileId},${v.title},${v.version},true,${v.uploadedById})`);
+  });
 }
