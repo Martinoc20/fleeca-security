@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <ThemeToggle />
       </header>
       <main className="relative flex flex-1 items-center justify-center px-4 py-8">{children}</main>
-      <footer className="relative py-5 text-center text-[10px] text-gray-400">Fleeca Security · Plataforma institucional privada · GTAHub / SAES</footer>
+      <footer className="relative py-5 text-center text-[10px] text-gray-400">Fleeca Security · Plataforma institucional</footer>
     </div>
   );
 }
