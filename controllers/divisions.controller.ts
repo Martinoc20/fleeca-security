@@ -65,3 +65,103 @@ export const review=handler<{id:string}>(async(req,{id})=>{
  await logAudit(viewer,{action:"division.application.review",entityType:"division_application",entityId:id,summary:`Revisó una solicitud de división: ${body.status}`},req);
  return {ok:true};
 });
+
+
+const memberChangeSchema=z.object({
+ employeeId:zUuid,
+ rankId:zUuid.optional(),
+ status:z.enum(["activo","suspendido","retirado"]).optional(),
+}).refine(v=>v.rankId!==undefined||v.status!==undefined);
+const rankPermissionSchema=z.object({rankId:zUuid,permissions:z.array(z.string().min(1).max(80)).max(30)});
+const announcementSchema=z.object({title:z.string().trim().min(3).max(120),body:z.string().trim().min(5).max(5000),pinned:z.boolean().default(false)});
+const recordSchema=z.object({
+ recordType:z.enum(["assignment","activity","event","training","schedule","availability","design"]),
+ title:z.string().trim().min(3).max(120),
+ description:z.string().trim().max(3000).default(""),
+ status:z.string().trim().min(1).max(40).default("open"),
+ payload:z.record(z.string(),z.unknown()).default({}),
+});
+
+async function divisionAccess(viewer:Awaited<ReturnType<typeof requireViewer>>,divisionId:string,permission:string) {
+ const workspace=await Divisions.getDivisionWorkspace(divisionId);
+ if(!workspace.division) throw badRequest("La división no existe o está inactiva.");
+ if(viewer.permissions.includes("configuracion.gestionar") || workspace.division.leader_employee_id===viewer.employee?.id) return {workspace,allowed:true};
+ if(!viewer.employee) return {workspace,allowed:false};
+ const membership=await Divisions.getDivisionMembership(divisionId,viewer.employee.id);
+ const permissions=Array.isArray(membership?.permissions)?membership.permissions:[];
+ return {workspace,allowed:membership?.status==="activo"&&(permissions.includes(permission)||permissions.includes("*"))};
+}
+
+export const workspace=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const {workspace,allowed}=await divisionAccess(viewer,id,"members.view");
+ if(!allowed) throw badRequest("No tienes acceso a esta división.");
+ return workspace;
+});
+
+export const changeMember=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const body=await parseJson(req,memberChangeSchema);
+ const permission=body.rankId!==undefined?"ranks.manage":"members.manage";
+ const {allowed}=await divisionAccess(viewer,id,permission);
+ if(!allowed) throw badRequest("No tienes permisos para administrar integrantes.");
+ const ok=await Divisions.updateDivisionMember(id,body.employeeId,{rankId:body.rankId,status:body.status});
+ if(!ok) throw badRequest("No se pudo actualizar la membresía o el rango no pertenece a esta división.");
+ await logAudit(viewer,{action:"division.member.update",entityType:"division_membership",entityId:body.employeeId,summary:"Actualizó una membresía de división",metadata:{divisionId:id,rankId:body.rankId,status:body.status}},req);
+ return {ok:true};
+});
+
+export const updateRank=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const body=await parseJson(req,rankPermissionSchema);
+ const {allowed}=await divisionAccess(viewer,id,"ranks.manage");
+ if(!allowed) throw badRequest("No tienes permisos para configurar rangos.");
+ const ok=await Divisions.updateDivisionRankPermissions(id,body.rankId,body.permissions);
+ if(!ok) throw badRequest("El rango no pertenece a esta división.");
+ await logAudit(viewer,{action:"division.rank.permissions",entityType:"division_rank",entityId:body.rankId,summary:"Actualizó permisos de un rango de división",metadata:{divisionId:id,permissions:body.permissions}},req);
+ return {ok:true};
+});
+
+export const createAnnouncement=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const body=await parseJson(req,announcementSchema);
+ const {allowed}=await divisionAccess(viewer,id,"announcements.manage");
+ if(!allowed) throw badRequest("No tienes permisos para publicar anuncios.");
+ const row=await Divisions.createDivisionAnnouncement({...body,divisionId:id,createdById:viewer.userId});
+ await logAudit(viewer,{action:"division.announcement.create",entityType:"division_announcement",entityId:row.id,summary:"Publicó un anuncio de división"},req);
+ return {id:row.id};
+});
+
+export const createRecord=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const body=await parseJson(req,recordSchema);
+ const {allowed}=await divisionAccess(viewer,id,"records.manage");
+ if(!allowed) throw badRequest("No tienes permisos para crear registros en esta división.");
+ const row=await Divisions.createDivisionRecord({...body,divisionId:id,createdById:viewer.userId});
+ await logAudit(viewer,{action:"division.record.create",entityType:"division_record",entityId:row.id,summary:"Creó un registro en una división",metadata:{divisionId:id,type:body.recordType}},req);
+ return {id:row.id};
+});
+
+export const uploadManual=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ const {allowed}=await divisionAccess(viewer,id,"manual.manage");
+ if(!allowed) throw badRequest("No tienes permisos para actualizar el manual.");
+ const form=await req.formData().catch(()=>null);
+ if(!form) throw badRequest("Formulario inválido.");
+ const title=String(form.get("title")??"Division Manual").trim().slice(0,120)||"Division Manual";
+ const version=String(form.get("version")??"1.0").trim().slice(0,30)||"1.0";
+ const files=form.getAll("file").filter((f):f is File=>f instanceof File);
+ const checked=await checkAttachments(files);
+ if(checked.length!==1) throw badRequest("Sube exactamente un archivo para el manual.");
+ if(!["application/pdf","text/plain"].includes(checked[0].mimeType)) throw badRequest("El manual debe estar en PDF o TXT.");
+ const stored=await storeFiles(checked,"adjunto",viewer.userId);
+ await Divisions.setCurrentDivisionManual({divisionId:id,fileId:stored[0].id,title,version,uploadedById:viewer.userId});
+ await logAudit(viewer,{action:"division.manual.upload",entityType:"division_manual",summary:"Actualizó el manual de una división",metadata:{divisionId:id,title,version}},req);
+ return {ok:true};
+});
