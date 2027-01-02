@@ -8,7 +8,7 @@ type Employee={id:string;fullName:string};
 type Member={id:string;employee_id:string;full_name:string;discord_username:string;role:string;status:string};
 type Department={id:string;code:string;name:string;description:string;leader_name:string|null;member_count:number;members:Member[]};
 export function DepartmentsClient({initial,employees,canManage}:{initial:Department[];employees:Employee[];canManage:boolean}){
- const [rows,setRows]=useState(initial);const [form,setForm]=useState({code:"",name:"",description:""});const [member,setMember]=useState<Record<string,{employeeId:string;role:string}>>({});
+ const [rows]=useState(initial);const [form,setForm]=useState({code:"",name:"",description:""});const [member,setMember]=useState<Record<string,{employeeId:string;role:string}>>({});
  const {run,pending}=useAction();const reload=()=>window.location.reload();
  const create=()=>run(()=>api("/api/departamentos",{method:"POST",body:{...form,leaderEmployeeId:null}}),"Departamento creado.").then(ok=>ok&&reload());
  const add=(id:string)=>{const v=member[id];if(!v?.employeeId)return;return run(()=>api(`/api/departamentos/${id}/integrantes`,{method:"POST",body:v}),"Integrante añadido.").then(ok=>ok&&reload());};
