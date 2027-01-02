@@ -101,7 +101,7 @@ function setupProblem(error: unknown): string | null {
 }
 
 export async function requireViewer(req: Request): Promise<Viewer> {
-  const viewer = getLabViewer();
+  const viewer = await getLabViewer();
   if (!viewer) throw unauthorized();
   if (viewer.accountStatus !== "aprobada") throw forbidden("Tu cuenta no está aprobada.");
   return viewer;
