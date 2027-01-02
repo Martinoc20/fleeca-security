@@ -147,3 +147,12 @@ export async function setCurrentDivisionManual(v:{divisionId:string;fileId:strin
       VALUES(${v.divisionId},${v.fileId},${v.title},${v.version},true,${v.uploadedById})`);
   });
 }
+
+
+export async function getEmployeeDivisionMembershipByCode(code:string,employeeId:string) {
+ const r=await db.execute(sql`SELECT m.id,m.status,dr.id AS rank_id,dr.name AS rank_name,dr.position AS rank_position,dr.permissions,d.id AS division_id
+   FROM divisions d JOIN division_memberships m ON m.division_id=d.id
+   LEFT JOIN division_ranks dr ON dr.id=m.rank_id
+   WHERE d.code=${code} AND d.active=true AND m.employee_id=${employeeId} LIMIT 1`);
+ return r.rows[0] as {id:string;status:string;rank_id:string|null;rank_name:string|null;rank_position:number|null;permissions:string[];division_id:string}|undefined;
+}
