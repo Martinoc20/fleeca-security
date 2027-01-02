@@ -156,3 +156,14 @@ export async function getEmployeeDivisionMembershipByCode(code:string,employeeId
    WHERE d.code=${code} AND d.active=true AND m.employee_id=${employeeId} LIMIT 1`);
  return r.rows[0] as {id:string;status:string;rank_id:string|null;rank_name:string|null;rank_position:number|null;permissions:string[];division_id:string}|undefined;
 }
+
+
+export async function listApplicationsForReviewer(employeeId:string) {
+ const r=await db.execute(sql`SELECT a.*,e.full_name AS employee_name,e.discord_username,o.title AS opposition_title,d.code AS division_code,
+   (SELECT COALESCE(json_agg(json_build_object('id',f.file_id,'name',fl.name,'mime_type',fl.mime_type)), '[]'::json) FROM division_application_files f JOIN files fl ON fl.id=f.file_id WHERE f.application_id=a.id) AS attachments
+   FROM division_applications a JOIN employees e ON e.id=a.employee_id JOIN division_oppositions o ON o.id=a.opposition_id JOIN divisions d ON d.id=o.division_id
+   WHERE EXISTS (SELECT 1 FROM division_memberships m JOIN division_ranks dr ON dr.id=m.rank_id
+     WHERE m.division_id=d.id AND m.employee_id=${employeeId} AND m.status='activo' AND dr.permissions @> '["applications.review"]'::jsonb)
+   ORDER BY a.created_at DESC`);
+ return r.rows;
+}
