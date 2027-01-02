@@ -43,7 +43,9 @@ const actionSchema = z.discriminatedUnion("action", [
 
 export const list = handler(async (req) => {
   const viewer = await requireViewer(req);
-  return Academy.listAcademyData(viewer.permissions.includes("academy.gestionar") ? undefined : viewer.employee?.id);
+  const ifaMembership=viewer.employee?await Divisions.getEmployeeDivisionMembershipByCode("IFA",viewer.employee.id):null;
+  const canManage=viewer.permissions.includes("academy.gestionar")||(ifaMembership?.status==="activo"&&Array.isArray(ifaMembership.permissions)&&ifaMembership.permissions.includes("academy.manage"));
+  return Academy.listAcademyData(canManage?undefined:viewer.employee?.id);
 });
 
 export const createCourse = handler(async (req) => {
