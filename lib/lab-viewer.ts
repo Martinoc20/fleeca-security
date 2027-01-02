@@ -15,20 +15,40 @@ export async function getLabViewer(): Promise<Viewer> {
   const parsed = Number(cookieStore.get(LAB_RANK_COOKIE)?.value ?? "1");
   const rankPosition = Number.isInteger(parsed) && parsed >= 1 && parsed <= 11 ? parsed : 1;
   const discordUsername = `lab-test-rank-${rankPosition}`;
-  const [row] = await db.select({ id: employees.id, fullName: employees.fullName, rankId: ranks.id, rankName: ranks.name, rankPosition: ranks.position, status: employees.status, photoFileId: employees.photoFileId }).from(employees).innerJoin(ranks, eq(ranks.id, employees.rankId)).where(eq(employees.discordUsername, discordUsername)).limit(1);
-  if (!row) {
+  const [rank] = await db.select({ id: ranks.id, name: ranks.name, position: ranks.position }).from(ranks).where(eq(ranks.position, rankPosition)).limit(1);
+  if (!rank) {
     return { userId: LAB_SYSTEM_USER_ID, username: "fleeca-lab", name: "Fleeca Lab", accountStatus: "aprobada", isSuperAdmin: false, employee: null, permissions: [] };
   }
-  const rows = await db.select({ permission: rankPermissions.permission }).from(rankPermissions).where(eq(rankPermissions.rankId, row.rankId));
+
+  // Crea la ficha de laboratorio al primer uso si la migración de perfiles de prueba aún no se ejecutó.
+  const [row] = await db.insert(employees).values({
+    fullName: `LAB · ${rank.name}`,
+    discordUsername,
+    rankId: rank.id,
+    status: "activo",
+    joinedAt: new Date().toISOString().slice(0, 10),
+    createdById: null,
+  }).onConflictDoUpdate({
+    target: employees.discordUsername,
+    set: { fullName: `LAB · ${rank.name}`, rankId: rank.id, status: "activo" },
+  }).returning({
+    id: employees.id,
+    fullName: employees.fullName,
+    rankId: employees.rankId,
+    status: employees.status,
+    photoFileId: employees.photoFileId,
+  });
+  const rowWithRank = { ...row, rankName: rank.name, rankPosition: rank.position };
+  const rows = await db.select({ permission: rankPermissions.permission }).from(rankPermissions).where(eq(rankPermissions.rankId, rowWithRank.rankId));
   const valid = new Set<string>(ALL_PERMISSIONS);
   const permissions = rows.map((item) => item.permission).filter((permission): permission is Permission => valid.has(permission));
   return {
     userId: LAB_SYSTEM_USER_ID,
     username: "fleeca-lab",
-    name: row.fullName,
+    name: rowWithRank.fullName,
     accountStatus: "aprobada",
     isSuperAdmin: false,
-    employee: { id: row.id, fullName: row.fullName, rankId: row.rankId, rankName: row.rankName, rankPosition: row.rankPosition, status: row.status, photoFileId: row.photoFileId },
+    employee: { id: rowWithRank.id, fullName: rowWithRank.fullName, rankId: rowWithRank.rankId, rankName: rowWithRank.rankName, rankPosition: rowWithRank.rankPosition, status: rowWithRank.status, photoFileId: rowWithRank.photoFileId },
     permissions,
   };
 }
