@@ -22,7 +22,7 @@ export const createOpposition=handler(async req=>{
  const isLeader=!!viewer.employee && await Divisions.isDivisionLeader(body.divisionId,viewer.employee.id);
  if(!isAdmin&&!isLeader) throw badRequest("Solo la Cúpula o el líder de esta división pueden abrir oposiciones.");
  const row=await Divisions.createOpposition({...body,createdById:viewer.userId});
- await logAudit(viewer,{action:"division.opposition.create",entityType:"division_opposition",entityId:row.id,summary:"Abrió una convocatoria de división"},req);
+ await logAudit(viewer,{action:"division.opposition.create",entityType:"division_opposition",entityId:row.id,summary:"Abrió una convocatoria de división",metadata:{divisionId:body.divisionId}},req);
  return {id:row.id};
 });
 export const myApplications=handler(async req=>{
@@ -134,7 +134,7 @@ export const createAnnouncement=handler<{id:string}>(async(req,{id})=>{
  const {allowed}=await divisionAccess(viewer,id,"announcements.manage");
  if(!allowed) throw badRequest("No tienes permisos para publicar anuncios.");
  const row=await Divisions.createDivisionAnnouncement({...body,divisionId:id,createdById:viewer.userId});
- await logAudit(viewer,{action:"division.announcement.create",entityType:"division_announcement",entityId:row.id,summary:"Publicó un anuncio de división"},req);
+ await logAudit(viewer,{action:"division.announcement.create",entityType:"division_announcement",entityId:row.id,summary:"Publicó un anuncio de división",metadata:{divisionId:id}},req);
  return {id:row.id};
 });
 
