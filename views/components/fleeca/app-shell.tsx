@@ -86,7 +86,7 @@ export function AppShell({ viewer, children }: { viewer: ShellViewer; children: 
     try {
       const response = await fetch("/api/lab/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rankPosition }) });
       if (!response.ok) throw new Error("No se pudo cambiar la ficha");
-      router.refresh();
+      window.location.reload();
     } catch { window.alert("No se pudo cambiar la ficha de prueba."); }
     finally { setSwitchingRank(false); }
   }
