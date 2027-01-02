@@ -167,3 +167,12 @@ export async function listApplicationsForReviewer(employeeId:string) {
    ORDER BY a.created_at DESC`);
  return r.rows;
 }
+
+
+export async function canAccessDivisionManual(fileId:string,employeeId:string) {
+ const r=await db.execute(sql`SELECT 1 FROM division_manuals dm JOIN divisions d ON d.id=dm.division_id
+   WHERE dm.file_id=${fileId} AND (d.leader_employee_id=${employeeId} OR EXISTS(
+     SELECT 1 FROM division_memberships m WHERE m.division_id=d.id AND m.employee_id=${employeeId} AND m.status='activo'
+   )) LIMIT 1`);
+ return r.rows.length>0;
+}
