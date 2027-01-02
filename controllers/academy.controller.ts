@@ -3,6 +3,17 @@ import { z } from "zod";
 import { badRequest, handler, notFound, parseJson, requirePermission, requireViewer, zUuid } from "@/controllers/base/http";
 import { logAudit } from "@/models/audit.model";
 import * as Academy from "@/models/academy.model";
+import * as Divisions from "@/models/divisions.model";
+
+async function requireAcademyManager(req:Request) {
+ const viewer=await requireViewer(req);
+ if(viewer.permissions.includes("academy.gestionar")) return viewer;
+ if(viewer.employee) {
+  const membership=await Divisions.getEmployeeDivisionMembershipByCode("IFA",viewer.employee.id);
+  if(membership?.status==="activo"&&Array.isArray(membership.permissions)&&membership.permissions.includes("academy.manage")) return viewer;
+ }
+ throw badRequest("Necesitas el rango autorizado de Instructors Fleeca Academy para administrar la academia.");
+}
 
 const courseSchema = z.object({
   code: z.string().trim().regex(/^FKA-[0-9]{3}$/),
@@ -34,7 +45,7 @@ export const list = handler(async (req) => {
 });
 
 export const createCourse = handler(async (req) => {
-  const viewer = await requirePermission(req,"academy.gestionar");
+  const viewer = await requireAcademyManager(req);
   const body = await parseJson(req,courseSchema);
   const row = await Academy.createCourse({...body,createdById:viewer.userId});
   await logAudit(viewer,{action:"academy.course.create",entityType:"academy_course",entityId:row.id,summary:`Creó el curso «${body.title}»`},req);
@@ -43,7 +54,7 @@ export const createCourse = handler(async (req) => {
 
 export const updateCourse = handler<{id:string}>(async (req,{id}) => {
   zUuid.parse(id);
-  const viewer = await requirePermission(req,"academy.gestionar");
+  const viewer = await requireAcademyManager(req);
   const body = await parseJson(req,courseSchema.omit({code:true}).extend({active:z.boolean().optional()}));
   await Academy.updateCourse(id,body);
   await logAudit(viewer,{action:"academy.course.update",entityType:"academy_course",entityId:id,summary:`Actualizó el curso «${body.title}»`},req);
@@ -51,7 +62,7 @@ export const updateCourse = handler<{id:string}>(async (req,{id}) => {
 });
 
 export const createSession = handler(async (req) => {
-  const viewer = await requirePermission(req,"academy.gestionar");
+  const viewer = await requireAcademyManager(req);
   const body = await parseJson(req,sessionSchema);
   if(body.endsAt && new Date(body.endsAt)<=new Date(body.startsAt)) throw badRequest("La fecha de finalización debe ser posterior al inicio.");
   const row = await Academy.createSession({...body,createdById:viewer.userId});
@@ -71,7 +82,7 @@ export const enroll = handler<{id:string}>(async (req,{id}) => {
 
 export const updateEnrollment = handler<{id:string}>(async (req,{id}) => {
   zUuid.parse(id);
-  const viewer = await requirePermission(req,"academy.gestionar");
+  const viewer = await requireAcademyManager(req);
   const body = await parseJson(req,actionSchema);
   if(body.action==="aprobar" || body.action==="rechazar") {
     const ok=await Academy.reviewEnrollment(id,viewer.userId,body.action==="aprobar"?"aprobada":"rechazada");
