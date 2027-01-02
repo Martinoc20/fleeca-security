@@ -68,7 +68,8 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 - `drizzle/0003_seguridad_supabase.sql`: activa RLS sin políticas en todas las tablas y retira los permisos de los roles públicos de Supabase (`anon`, `authenticated`), así nada queda expuesto por la API REST de Supabase. La app se conecta como `postgres` desde el servidor y no se ve afectada. En Neon no cambia nada visible.
 - `drizzle/0004_actividades_encargos.sql` a `0008_fleeca_academy_completa.sql`: módulos de actividades, encargos, propuestas, Roadmap y Fleeca Academy.
 - `drizzle/0009_divisiones.sql`: cinco divisiones, membresías, rangos base y convocatorias.
-- `drizzle/0010_fleeca_lab_system_user.sql` a `0012_fleeca_lab_test_profiles.sql`: sistema técnico de Lab, adjuntos de postulaciones y perfiles de prueba.
+- `drizzle/0011_division_application_files.sql`: adjuntos privados de postulaciones a divisiones.
+- `drizzle/0013_division_workspaces.sql` a `0016_academy_materials.sql`: rangos, manuales, espacios de trabajo, departamentos, calendario y materiales de Academy. Las migraciones exclusivas de Fleeca Lab no forman parte de Producción.
 - `drizzle/0013_division_workspaces.sql`: rangos y permisos independientes, manuales versionados, anuncios y registros de cada división.
 - `drizzle/0014_ifa_rank_hierarchy.sql`: jerarquía IFA FJT → FT → SFT → MFT y permisos de administración académica para SFT/MFT.
 - `drizzle/0015_departments_calendar.sql`: departamentos internos configurables, integrantes y calendario institucional.
