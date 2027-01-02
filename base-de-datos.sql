@@ -1370,6 +1370,75 @@ BEGIN
   END IF;
 END $$;
 
+-- ---------------------------------------------------------------------
+-- 0015_departments_calendar
+-- ---------------------------------------------------------------------
+-- 0015: departamentos internos y calendario institucional.
+CREATE TABLE IF NOT EXISTS departments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code text NOT NULL UNIQUE,
+  name text NOT NULL,
+  description text NOT NULL DEFAULT '',
+  leader_employee_id uuid REFERENCES employees(id) ON DELETE SET NULL,
+  active boolean NOT NULL DEFAULT true,
+  created_by_id text REFERENCES "user"(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS department_memberships (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  department_id uuid NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+  employee_id uuid NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'Member',
+  status text NOT NULL DEFAULT 'activo' CHECK(status IN ('activo','suspendido','retirado')),
+  joined_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(department_id,employee_id)
+);
+CREATE INDEX IF NOT EXISTS department_members_employee_idx ON department_memberships(employee_id,status);
+CREATE TABLE IF NOT EXISTS institutional_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  description text NOT NULL DEFAULT '',
+  category text NOT NULL DEFAULT 'general',
+  location text,
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz,
+  visibility text NOT NULL DEFAULT 'all' CHECK(visibility IN ('all','management')),
+  created_by_id text REFERENCES "user"(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS institutional_events_start_idx ON institutional_events(starts_at);
+ALTER TABLE departments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE department_memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional_events ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO rank_permissions(rank_id,permission)
+SELECT r.id,p.permission FROM ranks r
+CROSS JOIN (VALUES ('departments.view'),('calendar.view')) AS p(permission)
+ON CONFLICT DO NOTHING;
+INSERT INTO rank_permissions(rank_id,permission)
+SELECT r.id,p.permission FROM ranks r
+CROSS JOIN (VALUES ('departments.manage'),('calendar.manage')) AS p(permission)
+WHERE r.name IN ('Cúpula','CEO','Director','Sub Director','Coordinador')
+ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------
+-- 0016_academy_materials
+-- ---------------------------------------------------------------------
+-- 0016: biblioteca de materiales educativos de Fleeca Academy.
+CREATE TABLE IF NOT EXISTS academy_materials (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  description text NOT NULL DEFAULT '',
+  file_id uuid NOT NULL UNIQUE REFERENCES files(id) ON DELETE RESTRICT,
+  course_id uuid REFERENCES academy_courses(id) ON DELETE SET NULL,
+  created_by_id text REFERENCES "user"(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS academy_materials_course_idx ON academy_materials(course_id,created_at DESC);
+ALTER TABLE academy_materials ENABLE ROW LEVEL SECURITY;
+
 -- Registro de migraciones
 CREATE SCHEMA IF NOT EXISTS drizzle;
 CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id serial PRIMARY KEY, hash text NOT NULL, created_at bigint);
@@ -1388,6 +1457,8 @@ INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '653f11e15921
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '558077d826a3132c6d7ea40bd19717c592a38e34b983238751aa0c8e6d6a6efd', 1798814400000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798814400000); -- 0012_fleeca_lab_test_profiles
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '879f6dc662f8fc60f083aa358e8a7451755e5e7d2d1938103674a1ce5be29384', 1798818000000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798818000000); -- 0013_division_workspaces
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '9f4577ed6069263b5ef67e62c8ae2924d5e121dacb45b341fff08c57271bdbbc', 1798821600000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798821600000); -- 0014_ifa_rank_hierarchy
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '82099cc486bcd5893091d386f1c840d4b03707c1191b46aa49acb7b8072dbd7b', 1798825200000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798825200000); -- 0015_departments_calendar
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT 'c403d33034e8fcba610cd6b32fff2d33bc7b7be9312195fce964881ff2af8585', 1798828800000 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations WHERE created_at = 1798828800000); -- 0016_academy_materials
 
 COMMIT;
 
