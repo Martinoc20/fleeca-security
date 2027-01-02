@@ -28,10 +28,10 @@ JOIN (VALUES
  ('EPD','EPD Coordinator',4,'["members.view","records.manage","manual.view"]'),
  ('EPD','EPD Agent',5,'["members.view","manual.view"]'),
  ('EPD','EPD Trainee',6,'["manual.view"]'),
- ('IFA','FJT',1,'["members.view","manual.view"]'),
- ('IFA','FT',2,'["members.view","manual.view","records.manage"]'),
- ('IFA','SFT',3,'["members.view","manual.view","records.manage","applications.review"]'),
- ('IFA','MFT',4,'["members.view","manual.view","records.manage","applications.review","announcements.manage"]')
+ ('IFA','FJT',4,'["members.view","manual.view"]'),
+ ('IFA','FT',3,'["members.view","manual.view","records.manage"]'),
+ ('IFA','SFT',2,'["members.view","manual.view","records.manage","applications.review","academy.manage"]'),
+ ('IFA','MFT',1,'["members.view","manual.view","records.manage","applications.review","announcements.manage","manual.manage","ranks.manage","members.manage","settings.manage","academy.manage"]')
 ) AS r(code,name,position,permissions) ON d.code=r.code
 ON CONFLICT (division_id,name) DO NOTHING;
 
