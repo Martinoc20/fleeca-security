@@ -176,3 +176,9 @@ export async function canAccessDivisionManual(fileId:string,employeeId:string) {
    )) LIMIT 1`);
  return r.rows.length>0;
 }
+
+
+export async function setDivisionLeader(divisionId:string,employeeId:string|null) {
+ const r=await db.execute(sql`UPDATE divisions SET leader_employee_id=${employeeId},updated_at=now() WHERE id=${divisionId} AND active=true RETURNING id`);
+ return r.rows.length>0;
+}
