@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { requirePageViewer } from "@/controllers/base/session";
-import { listEmployeeOptions } from "@/models/employee.model";
 import { listAcademyData } from "@/models/academy.model";
 import { getEmployeeDivisionMembershipByCode, listDivisionInstructorOptions } from "@/models/divisions.model";
 import { AcademyClient } from "@/views/academy/academy-client";
