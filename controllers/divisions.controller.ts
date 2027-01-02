@@ -167,3 +167,19 @@ export const uploadManual=handler<{id:string}>(async(req,{id})=>{
  await logAudit(viewer,{action:"division.manual.upload",entityType:"division_manual",summary:"Actualizó el manual de una división",metadata:{divisionId:id,title,version}},req);
  return {ok:true};
 });
+
+
+export const setLeader=handler<{id:string}>(async(req,{id})=>{
+ zUuid.parse(id);
+ const viewer=await requireViewer(req);
+ if(!viewer.permissions.includes("configuracion.gestionar")) throw badRequest("Solo la administración general puede asignar líderes de división.");
+ const body=await parseJson(req,z.object({employeeId:zUuid.nullable()}));
+ if(body.employeeId){
+  const membership=await Divisions.getDivisionMembership(id,body.employeeId);
+  if(!membership||membership.status!=="activo") throw badRequest("El líder debe ser un integrante activo de la división.");
+ }
+ const ok=await Divisions.setDivisionLeader(id,body.employeeId);
+ if(!ok) throw badRequest("No se pudo actualizar el líder de la división.");
+ await logAudit(viewer,{action:"division.leader.update",entityType:"division",entityId:id,summary:"Actualizó el liderazgo de una división",metadata:{employeeId:body.employeeId}},req);
+ return {ok:true};
+});
