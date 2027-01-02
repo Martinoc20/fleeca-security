@@ -71,7 +71,7 @@ Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
 
 ### Sin instalar nada: script SQL único
 
-`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Supabase (o Neon), pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`.
+`base-de-datos.sql` reúne todas las migraciones en un solo archivo. Abrí el **SQL Editor** de Supabase (o Neon), pegá el archivo entero y ejecutalo. Sirve para una base vacía y para la anterior, se puede ejecutar más de una vez y deja las migraciones registradas, así `npm run db:migrate` no las repite. Si cambian las migraciones, se regenera con `npm run db:sql`. La tabla `drizzle/meta/_journal.json` registra todas las migraciones para que el script SQL y `npm run db:migrate` permanezcan sincronizados.
 
 ### Si ya tenías una base de datos anterior
 
