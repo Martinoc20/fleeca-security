@@ -4,6 +4,8 @@ import { badRequest, handler, notFound, parseJson, requireViewer, zUuid } from "
 import { logAudit } from "@/models/audit.model";
 import * as Academy from "@/models/academy.model";
 import * as Divisions from "@/models/divisions.model";
+import { checkAttachments } from "@/controllers/validators/files";
+import { storeFiles } from "@/models/file.model";
 
 async function requireAcademyManager(req:Request) {
  const viewer=await requireViewer(req);
@@ -95,4 +97,25 @@ export const updateEnrollment = handler<{id:string}>(async (req,{id}) => {
   }
   await logAudit(viewer,{action:`academy.enrollment.${body.action}`,entityType:"academy_enrollment",entityId:id,summary:`Actualizó una inscripción de Fleeca Academy (${body.action})`},req);
   return {ok:true};
+});
+
+
+export const uploadMaterial=handler(async(req)=>{
+ const viewer=await requireAcademyManager(req);
+ const form=await req.formData().catch(()=>null);
+ if(!form)throw badRequest("Formulario inválido.");
+ const title=String(form.get("title")??"").trim();
+ const description=String(form.get("description")??"").trim();
+ const courseValue=String(form.get("courseId")??"").trim();
+ if(title.length<3||title.length>120)throw badRequest("El título debe tener entre 3 y 120 caracteres.");
+ if(description.length>2000)throw badRequest("La descripción es demasiado larga.");
+ const courseId=courseValue?zUuid.parse(courseValue):null;
+ const files=form.getAll("file").filter((f):f is File=>f instanceof File);
+ const checked=await checkAttachments(files);
+ if(checked.length!==1)throw badRequest("Sube exactamente un archivo.");
+ if(!["application/pdf","text/plain","image/png","image/jpeg","image/webp"].includes(checked[0].mimeType))throw badRequest("Formato no permitido. Usa PDF, TXT o una imagen.");
+ const stored=await storeFiles(checked,"adjunto",viewer.userId);
+ const row=await Academy.createMaterial({title,description,fileId:stored[0].id,courseId,createdById:viewer.userId});
+ await logAudit(viewer,{action:"academy.material.upload",entityType:"academy_material",entityId:row.id,summary:`Subió material educativo: ${title}`},req);
+ return {id:row.id};
 });
