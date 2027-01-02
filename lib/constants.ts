@@ -75,8 +75,8 @@ export const DEFAULT_RANK_PERMISSIONS: Record<RankName, Permission[]> = {
   "Sub Director": [...MANDO_MEDIO, "personal.rangos", "cuentas.gestionar", "finanzas.gestionar", "auditoria.ver"],
   Coordinador: MANDO_MEDIO,
   Supervisor: [...BASE, "personal.estados", "operaciones.gestionar", "actividades.gestionar", "encargos.gestionar", "vehiculos.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar"],
-  RRHH: ["personal.ver", "personal.crear", "personal.editar", "personal.estados", "cuentas.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar", "rrhh.gestionar", "comunicados.gestionar"],
-  "Oficial III": BASE, "Oficial II": BASE, "Oficial I": BASE, "En Prácticas": ["personal.ver", "operaciones.ver"],
+  RRHH: ["personal.ver", "personal.crear", "personal.editar", "personal.estados", "cuentas.gestionar", "disciplina.ver", "disciplina.gestionar", "solicitudes.revisar", "rrhh.gestionar", "comunicados.gestionar", "departments.view", "calendar.view"],
+  "Oficial III": BASE, "Oficial II": BASE, "Oficial I": BASE, "En Prácticas": ["personal.ver", "operaciones.ver", "departments.view", "calendar.view"],
 };
 
 export const ACCOUNT_STATUS = { pendiente: "Pendiente", aprobada: "Aprobada", rechazada: "Rechazada", suspendida: "Suspendida" } as const;
