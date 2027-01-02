@@ -71,6 +71,8 @@ La base de datos empieza vacía: no se cargan empleados, operaciones ni registro
 - `drizzle/0010_fleeca_lab_system_user.sql` a `0012_fleeca_lab_test_profiles.sql`: sistema técnico de Lab, adjuntos de postulaciones y perfiles de prueba.
 - `drizzle/0013_division_workspaces.sql`: rangos y permisos independientes, manuales versionados, anuncios y registros de cada división.
 - `drizzle/0014_ifa_rank_hierarchy.sql`: jerarquía IFA FJT → FT → SFT → MFT y permisos de administración académica para SFT/MFT.
+- `drizzle/0015_departments_calendar.sql`: departamentos internos configurables, integrantes y calendario institucional.
+- `drizzle/0016_academy_materials.sql`: biblioteca de documentos y recursos educativos de Fleeca Academy.
 
 Todas se aplican dentro de una transacción: si algo falla, no se cambia nada.
 
